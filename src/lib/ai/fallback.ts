@@ -8,7 +8,7 @@ import type { Store } from "../types";
 // Words that carry no product meaning in English / Filipino / Taglish questions.
 const FILLER = new Set(
   (
-    "may meron mayroon ba kayo po pa ng nang na yung ang mga sa si available stock stocks " +
+    "may meron mayroon ba kayo kayong ninyong nyong po pong pa ng nang na nga yung yong iyong ang mga sa si available stock stocks " +
     "do does you have has is are there any got sell selling ko kong gusto bumili bibili " +
     "pwede puwede pede paki hanap hanapin need want looking for i a an the of please pls " +
     "how much magkano presyo price wala nyo ninyo inyo dito diyan dyan tanong lang hello hi good"
