@@ -3,6 +3,7 @@ import type Groq from "groq-sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describeHours, openStatus } from "../hours";
 import { lookupItem, type InventoryHit } from "../inventory";
+import { encodeDraftMarker, type OrderDraft } from "../order-types";
 import type { Store } from "../types";
 import { chatModels, getGroq } from "./groq";
 import { keywordAnswer } from "./fallback";
@@ -38,6 +39,35 @@ const TOOLS: Groq.Chat.ChatCompletionTool[] = [
       name: "getStoreInfo",
       description: "Get this store's address, opening hours, whether it is open now, and contact details.",
       parameters: { type: "object", properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "draftOrder",
+      description:
+        "Prepare an order (pabili / reservation) when the customer clearly wants to buy or reserve items, e.g. 'pabili ng 2 semento', 'I'll take 3 eggs', 'pa-reserve po'. The customer sees a receipt card with a Confirm button; nothing is reserved until they tap it. Payment is cash at the store on pickup.",
+      parameters: {
+        type: "object",
+        properties: {
+          items: {
+            type: "array",
+            minItems: 1,
+            maxItems: 10,
+            items: {
+              type: "object",
+              properties: {
+                query: { type: "string", description: "Product keywords, e.g. 'portland cement', 'eggs'." },
+                quantity: { type: "integer", minimum: 1, maximum: 99, description: "How many. Use 1 if not stated." },
+              },
+              required: ["query", "quantity"],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: ["items"],
+        additionalProperties: false,
+      },
     },
   },
 ];
@@ -99,35 +129,91 @@ function systemPrompt(store: Store): string {
     "7. For hours, location or contact questions, use getStoreInfo.",
     "8. You are here for this store: its products, stock, prices, hours, location and contact, plus friendly small talk and jokes. Don't do other tasks (homework, news, sports results, coding, medical or legal advice); decline in one playful line and steer back to the store.",
     "9. If you cannot help, tell them to contact the store directly (Contact button above the chat).",
+    "10. Orders (pabili): when the customer says they want to buy or reserve, call draftOrder. Only ask a question first if you can't tell which product they mean. If they only ask about stock or price, answer that and don't draft an order.",
+    "11. After draftOrder, the customer sees the receipt card. Don't repeat its contents: in one or two short sentences, mention anything in its notes and ask them to check it and tap Confirm order.",
+    "12. Never say an order is placed or reserved: that only happens when the customer taps Confirm order. Payment is onsite only, cash at the store on pickup, within 24 hours. There is no online payment, delivery or cash on delivery.",
     "",
     "Reply in the customer's language and tone (English, Filipino or Taglish). Keep it brief: 1–4 short sentences or a short list. No tables, no markdown headings. At most one emoji, only in light moments.",
   ].join("\n");
+}
+
+/**
+ * Match each requested item to this store's inventory and build a draft for the customer to confirm.
+ * Quantities are capped at what's on the shelf; problems become notes on the card.
+ */
+async function draftOrder(rawArgs: string, ctx: { supabase: SupabaseClient; store: Store }) {
+  let requested: { query: string; quantity: number }[] = [];
+  try {
+    const args = JSON.parse(rawArgs || "{}") as { items?: { query?: unknown; quantity?: unknown }[] };
+    requested = (args.items ?? []).slice(0, 10).map((i) => ({
+      query: String(i.query ?? "").trim(),
+      quantity: Math.min(99, Math.max(1, Math.round(Number(i.quantity) || 1))),
+    }));
+  } catch {
+    return { result: { error: "Invalid arguments: expected {\"items\": [{\"query\", \"quantity\"}]}" } };
+  }
+  requested = requested.filter((r) => r.query);
+  if (!requested.length) return { result: { error: "No items" } };
+
+  const draft: OrderDraft = { storeId: ctx.store.id, storeName: ctx.store.name, items: [], notes: [] };
+  for (const r of requested) {
+    // Store isolation: the store id comes from the server, never from the model.
+    const { matches, alternatives } = await lookupItem(ctx.supabase, ctx.store.id, r.query);
+    const hit = matches.find((m) => m.quantity > 0);
+    if (!hit) {
+      const name = matches[0]?.name ?? `"${r.query}"`;
+      const alt = alternatives.length ? ` Available instead: ${alternatives.map((a) => a.name).join(", ")}.` : "";
+      draft.notes.push(`${name} ${matches.length ? "is out of stock" : "isn't sold here"}.${alt}`);
+      continue;
+    }
+    const existing = draft.items.find((i) => i.productId === hit.id);
+    const wanted = (existing?.quantity ?? 0) + r.quantity;
+    const quantity = Math.min(wanted, hit.quantity, 99);
+    if (quantity < wanted) draft.notes.push(`Only ${hit.quantity} left of ${hit.name}, so I set it to ${quantity}.`);
+    if (existing) existing.quantity = quantity;
+    else draft.items.push({ productId: hit.id, name: hit.name, unit: hit.unit, unitPrice: hit.price, quantity, available: hit.quantity });
+  }
+
+  const total = draft.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  return {
+    result: {
+      cardShown: draft.items.length > 0,
+      items: draft.items.map((i) => ({ name: i.name, quantity: i.quantity, unit: i.unit, price: i.unitPrice })),
+      total,
+      notes: draft.notes,
+      reminder: "Not placed yet. The customer must tap Confirm order on the card. Payment is cash at the store on pickup.",
+    },
+    emit: draft.items.length ? encodeDraftMarker(draft) : undefined,
+  };
 }
 
 async function runTool(
   name: string,
   rawArgs: string,
   ctx: { supabase: SupabaseClient; store: Store },
-): Promise<unknown> {
-  if (name === "getStoreInfo") return storeInfo(ctx.store);
+): Promise<{ result: unknown; emit?: string }> {
+  if (name === "getStoreInfo") return { result: storeInfo(ctx.store) };
+  if (name === "draftOrder") return draftOrder(rawArgs, ctx);
   if (name === "searchInventory") {
     let query = "";
     try {
       query = String((JSON.parse(rawArgs || "{}") as { query?: unknown }).query ?? "");
     } catch {
-      return { error: "Invalid arguments: expected {\"query\": string}" };
+      return { result: { error: "Invalid arguments: expected {\"query\": string}" } };
     }
-    if (!query.trim()) return { error: "Empty query" };
+    if (!query.trim()) return { result: { error: "Empty query" } };
     // Store isolation: the store id comes from the server, never from the model.
     const result = await lookupItem(ctx.supabase, ctx.store.id, query);
     return {
-      query: result.query,
-      found: result.matches.length > 0,
-      matches: result.matches.map(compactHit),
-      alternatives: result.alternatives.map(compactHit),
+      result: {
+        query: result.query,
+        found: result.matches.length > 0,
+        matches: result.matches.map(compactHit),
+        alternatives: result.alternatives.map(compactHit),
+      },
     };
   }
-  return { error: `Unknown tool ${name}` };
+  return { result: { error: `Unknown tool ${name}` } };
 }
 
 /** One streamed model step. Yields text; returns any tool call the model made. */
@@ -199,7 +285,12 @@ export async function* answerChat(
           const call = next.value;
           if (!call || !call.name) return "ai";
 
-          const result = await runTool(call.name, call.args, { supabase, store });
+          const { result, emit } = await runTool(call.name, call.args, { supabase, store });
+          // An order draft goes straight to the customer as a card marker, not through the model.
+          if (emit) {
+            emitted = true;
+            yield emit;
+          }
           const id = call.id || `call_${step}`;
           messages.push({
             role: "assistant",

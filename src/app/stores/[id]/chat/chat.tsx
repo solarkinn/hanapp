@@ -6,10 +6,12 @@ import { OpenBadge } from "@/components/badges";
 import { ContactLinks, type StoreContact } from "@/components/contact-links";
 import { Icon } from "@/components/icons";
 import { Pilo, PiloAvatar } from "@/components/pilo";
+import { splitMessage, stripDraftMarkers } from "@/lib/order-types";
+import { OrderDraftCard } from "./order-draft-card";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-const SUGGESTIONS = ["May stock pa ba kayo ng…?", "Magkano po ang…?", "Anong oras kayo bukas?", "Where is the store?"];
+const SUGGESTIONS = ["May stock pa ba kayo ng…?", "Magkano po ang…?", "Pabili po ng…", "Anong oras kayo bukas?"];
 
 export function Chat({
   store,
@@ -47,7 +49,11 @@ export function Chat({
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ storeId: store.id, messages: history.slice(-10) }),
+        // Order cards travel as markers in the text; the model only needs to know one was shown.
+        body: JSON.stringify({
+          storeId: store.id,
+          messages: history.slice(-10).map((m) => ({ ...m, content: stripDraftMarkers(m.content) })),
+        }),
       });
       if (!res.ok || !res.body) throw new Error(await res.text().catch(() => "Request failed"));
 
@@ -118,7 +124,7 @@ export function Chat({
                   key={s}
                   className="glass spring min-h-10 rounded-full px-4 text-sm font-semibold text-brand-800"
                   onClick={() => {
-                    setInput(s.replace("…?", " "));
+                    setInput(s.replace(/…\??$/, " "));
                     inputRef.current?.focus();
                   }}
                 >
@@ -139,8 +145,16 @@ export function Chat({
             <div key={i} className="flex items-end gap-2">
               <PiloAvatar idle={!m.content} />
               {m.content ? (
-                <div className="card max-w-[80%] rounded-[20px] rounded-bl-md px-4 py-2.5 whitespace-pre-wrap">
-                  {m.content}
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+                  {splitMessage(m.content).map((part, k) =>
+                    part.type === "draft" ? (
+                      <OrderDraftCard key={k} draft={part.draft} />
+                    ) : (
+                      <div key={k} className="card max-w-[85%] rounded-[20px] rounded-bl-md px-4 py-2.5 whitespace-pre-wrap">
+                        {part.text}
+                      </div>
+                    ),
+                  )}
                 </div>
               ) : (
                 <div className="card flex gap-1.5 rounded-full px-4 py-3.5" role="status" aria-label="Pilo is checking the inventory">

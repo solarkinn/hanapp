@@ -13,6 +13,10 @@ export async function SiteNav() {
         <span className="hidden sm:inline">Find stores</span>
         <span className="sm:hidden">Stores</span>
       </Link>
+      <Link href="/orders" className={item} aria-label="My orders">
+        <Icon name="receipt" size={18} className="text-brand-700" />
+        <span className="hidden sm:inline">My orders</span>
+      </Link>
       {user?.role === "owner" && (
         <Link href="/dashboard" className={item}>
           <Icon name="store" size={18} className="text-brand-700" />

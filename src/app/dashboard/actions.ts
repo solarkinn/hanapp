@@ -12,6 +12,33 @@ import { isValidDate, manilaDate } from "@/lib/time";
 import type { StoreHours } from "@/lib/types";
 
 const refreshDashboard = () => revalidatePath("/dashboard", "layout");
+
+// ---------------------------------------------------------------------------
+// Chat orders (reserved stock, paid at the store)
+// ---------------------------------------------------------------------------
+const OrderId = z.uuid();
+
+/** The customer paid at the counter and took the items: the order becomes sales. */
+export async function completeOrder(orderId: string): Promise<{ error?: string }> {
+  await requireOwnerStore();
+  if (!OrderId.safeParse(orderId).success) return { error: "Order not found" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("complete_order", { p_order_id: orderId });
+  if (error) return { error: error.message };
+  refreshDashboard();
+  return {};
+}
+
+/** Cancel a customer's order and put the items back on the shelf. */
+export async function cancelOrderAsOwner(orderId: string): Promise<{ error?: string }> {
+  await requireOwnerStore();
+  if (!OrderId.safeParse(orderId).success) return { error: "Order not found" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_order", { p_order_id: orderId });
+  if (error) return { error: error.message };
+  refreshDashboard();
+  return {};
+}
 const firstError = (e: z.ZodError) => e.issues[0]?.message ?? "Invalid input";
 
 // ---------------------------------------------------------------------------

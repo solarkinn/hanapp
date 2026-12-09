@@ -35,6 +35,18 @@ export function formatTime(iso: string): string {
   });
 }
 
+/** e.g. "Thu, Dec 10, 2:05 PM" in Manila time. */
+export function formatDateTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-PH", {
+    timeZone: "Asia/Manila",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export function timeAgo(iso: string, now: Date = new Date()): string {
   const mins = Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 60000));
   if (mins < 1) return "just now";

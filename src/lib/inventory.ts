@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isStale, STOCK_LABEL, stockStatus, type StockStatus } from "./stock";
 
 export type InventoryHit = {
+  id: string;
   name: string;
   category: string;
   unit: string;
@@ -15,6 +16,7 @@ export type InventoryHit = {
 };
 
 type Row = {
+  id: string;
   name: string;
   category: string;
   unit: string;
@@ -27,6 +29,7 @@ type Row = {
 function toHit(row: Row, now: Date): InventoryHit {
   const status = stockStatus(row.quantity, row.low_stock_threshold);
   return {
+    id: row.id,
     name: row.name,
     category: row.category,
     unit: row.unit,
@@ -93,7 +96,7 @@ export async function lookupItem(
   if (categories.length) {
     const { data } = await supabase
       .from("products")
-      .select("name, category, unit, price, quantity, low_stock_threshold, updated_at")
+      .select("id, name, category, unit, price, quantity, low_stock_threshold, updated_at")
       .eq("store_id", storeId)
       .in("category", categories)
       .gt("quantity", 0)
