@@ -1,4 +1,5 @@
-// Seeds 20 demo stores with owners, products and a week of sales.
+// Seeds 21 demo stores with owners, products and a week of sales, including
+// Aling Rosa's Grocery: a full grocery with every product in stock.
 // Usage: npm run seed   (reads .env.local; needs SUPABASE_SECRET_KEY)
 // Safe to re-run: it deletes and recreates every *@hanapp.demo account first.
 import { createClient } from "@supabase/supabase-js";
@@ -104,6 +105,42 @@ const CATALOG = {
 };
 CATALOG["Grocery & Food"] = CATALOG["Sari-sari & Convenience"];
 
+// A fuller grocery list for the featured store, with typical Metro Manila prices.
+const GROCERY = [
+  ["Rice, Well-milled (per kilo)", 50, "kg", "Rice", ["bigas", "rice"], 25],
+  ["Jasmine Rice (per kilo)", 62, "kg", "Rice", ["bigas", "jasmine"], 15],
+  ["Sardines in Tomato Sauce 155g", 26, "can", "Canned", ["sardinas", "sardines"], 12],
+  ["Corned Beef 150g", 42, "can", "Canned", ["corned beef", "karne norte"], 8],
+  ["Tuna Flakes 155g", 38, "can", "Canned", ["tuna", "tuna flakes"], 8],
+  ["Meat Loaf 150g", 30, "can", "Canned", ["meatloaf", "luncheon"], 8],
+  ["Instant Pancit Canton", 18, "pack", "Noodles", ["pancit canton", "canton"], 20],
+  ["Instant Noodles Chicken", 14, "pack", "Noodles", ["noodles", "mami"], 20],
+  ["Spaghetti Pasta 1kg", 95, "pack", "Noodles", ["spaghetti", "pasta"], 6],
+  ["Soy Sauce 1L", 52, "bottle", "Condiments", ["toyo", "soy sauce"], 6],
+  ["Cane Vinegar 1L", 45, "bottle", "Condiments", ["suka", "vinegar"], 6],
+  ["Fish Sauce 750ml", 55, "bottle", "Condiments", ["patis", "fish sauce"], 5],
+  ["Banana Ketchup 320g", 32, "bottle", "Condiments", ["ketchup", "catsup"], 6],
+  ["Iodized Salt 1kg", 28, "pack", "Condiments", ["asin", "salt"], 6],
+  ["White Sugar (per kilo)", 85, "kg", "Baking", ["asukal", "sugar"], 10],
+  ["Brown Sugar (per kilo)", 78, "kg", "Baking", ["asukal na pula", "brown sugar"], 10],
+  ["Cooking Oil 1L", 95, "bottle", "Kitchen", ["mantika", "oil"], 8],
+  ["Evaporated Milk 370ml", 38, "can", "Dairy", ["evap", "evaporada"], 10],
+  ["Condensed Milk 300ml", 55, "can", "Dairy", ["condensada", "condensed"], 8],
+  ["Powdered Milk 300g", 120, "pack", "Dairy", ["gatas", "milk powder"], 5],
+  ["Pandesal (10 pcs)", 30, "pack", "Bread", ["pandesal", "tinapay"], 8],
+  ["White Bread Loaf", 65, "pc", "Bread", ["tinapay", "loaf bread"], 4],
+  ["Eggs", 9, "pc", "Fresh", ["itlog", "egg"], 30],
+  ["Red Onion (per kilo)", 140, "kg", "Fresh", ["sibuyas", "onion"], 5],
+  ["Garlic (per kilo)", 160, "kg", "Fresh", ["bawang", "garlic"], 4],
+  ["Tomato (per kilo)", 80, "kg", "Fresh", ["kamatis", "tomato"], 5],
+  ["3-in-1 Coffee Sachet", 10, "sachet", "Drinks", ["kape", "coffee"], 30],
+  ["Bottled Water 1L", 25, "bottle", "Drinks", ["tubig", "mineral water"], 12],
+  ["Softdrink 1.5L", 75, "bottle", "Drinks", ["coke", "soda", "softdrinks"], 6],
+  ["Laundry Powder 1kg", 98, "pack", "Household", ["sabon panlaba", "detergent"], 6],
+  ["Dishwashing Liquid 250ml", 45, "bottle", "Household", ["panghugas", "dishwashing"], 6],
+  ["Bath Soap", 32, "pc", "Household", ["sabon", "soap"], 10],
+];
+
 const STORES = [
   ["Mang Ben Hardware", "Hardware & Construction", "Plumbing, electrical and construction supplies since 1998.", "45 Kalayaan Ave., Brgy. Central", "Quezon City", 14.6507, 121.0437, WEEKDAYS("07:30", "18:00", { open: "08:00", close: "12:00" }), "0917 555 0101"],
   ["Diliman School Supplies", "School & Office Supplies", "Everything for UP students: paper, pens, printing.", "12 Maginhawa St., Teachers Village", "Quezon City", 14.6390, 121.0600, WEEKDAYS("08:00", "20:00", { open: "10:00", close: "17:00" }), "0918 555 0102"],
@@ -125,6 +162,13 @@ const STORES = [
   ["Poblacion 24/7 Store", "Sari-sari & Convenience", "Open all day, every day.", "P. Burgos St., Poblacion", "Makati", 14.5650, 121.0300, WEEKDAYS("00:00", "23:59", { open: "00:00", close: "23:59" }), "0941 555 0118"],
   ["Guadalupe Mobile Accessories", "Phone & Gadget Accessories", "Phone cases, chargers and repairs.", "EDSA Guadalupe Nuevo", "Makati", 14.5660, 121.0450, WEEKDAYS("10:00", "20:00", { open: "10:00", close: "20:00" }), "0942 555 0119"],
   ["San Antonio Village Pharmacy", "Pharmacy & Health", "Medicines and health essentials.", "Kalayaan Ave., San Antonio", "Makati", 14.5640, 121.0180, WEEKDAYS("07:00", "20:00", { open: "08:00", close: "14:00" }), "0943 555 0120"],
+  // Featured, fictional grocery: a full catalog with every product in stock.
+  [
+    "Aling Rosa's Grocery", "Grocery & Food", "Rice, canned goods, fresh produce and everyday needs for the whole barangay.",
+    "18 Malakas St., Brgy. Pinyahan", "Quezon City", 14.6455, 121.0490,
+    WEEKDAYS("06:00", "21:00", { open: "06:00", close: "21:00" }), "0944 555 0121",
+    { email: "rosa@hanapp.demo", ownerName: "Rosa Dela Cruz", catalog: GROCERY, allInStock: true },
+  ],
 ];
 
 async function deleteDemoUsers() {
@@ -143,9 +187,9 @@ async function must(promise) {
   return data;
 }
 
-async function seedStore(i, [name, category, description, address, city, lat, lng, hours, phone]) {
-  const email = i === 0 ? "ben@hanapp.demo" : `owner${String(i + 1).padStart(2, "0")}@hanapp.demo`;
-  const ownerName = i === 0 ? "Ben Santos" : `${name} Owner`;
+async function seedStore(i, [name, category, description, address, city, lat, lng, hours, phone, options = {}]) {
+  const email = options.email ?? (i === 0 ? "ben@hanapp.demo" : `owner${String(i + 1).padStart(2, "0")}@hanapp.demo`);
+  const ownerName = options.ownerName ?? (i === 0 ? "Ben Santos" : `${name} Owner`);
   const { user } = await must(
     db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name: ownerName, role: "owner" } }),
   );
@@ -160,13 +204,19 @@ async function seedStore(i, [name, category, description, address, city, lat, ln
 
   const now = Date.now();
   const createdAt = new Date(now - 9 * 24 * HOUR).toISOString();
-  const catalog = CATALOG[category];
+  const catalog = options.catalog ?? CATALOG[category];
   const rows = catalog.map(([pname, price, unit, pcat, aliases, threshold], j) => {
-    // A few deliberate demo cases: out of stock, few left, and stale stock (>24h old).
     let quantity = int(threshold + 3, threshold * 6 + 20);
-    if (j === 1) quantity = 0;
-    if (j === 3) quantity = Math.max(1, Math.floor(threshold / 2));
-    const stale = j === catalog.length - 1;
+    let stale = false;
+    if (options.allInStock) {
+      // Well above the low-stock threshold, even after a week of sales, and freshly updated.
+      quantity = int(threshold * 3 + 10, threshold * 6 + 40);
+    } else {
+      // A few deliberate demo cases: out of stock, few left, and stale stock (>24h old).
+      if (j === 1) quantity = 0;
+      if (j === 3) quantity = Math.max(1, Math.floor(threshold / 2));
+      stale = j === catalog.length - 1;
+    }
     return {
       store_id: store.id, name: pname, price, unit, category: pcat, aliases, quantity,
       low_stock_threshold: threshold, created_at: createdAt,
@@ -217,4 +267,4 @@ console.log("Removing old demo accounts…");
 await deleteDemoUsers();
 console.log("Creating demo stores…");
 for (const [i, s] of STORES.entries()) await seedStore(i, s);
-console.log(`\nDone. Log in as ben@hanapp.demo (or owner02…owner20@hanapp.demo) with password: ${password}`);
+console.log(`\nDone. Log in as ben@hanapp.demo, rosa@hanapp.demo (Aling Rosa's Grocery) or owner02…owner20@hanapp.demo with password: ${password}`);

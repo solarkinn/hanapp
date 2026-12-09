@@ -11,19 +11,53 @@ const FILLER = new Set(
     "may meron mayroon ba kayo kayong ninyong nyong po pong pa ng nang na nga yung yong iyong ang mga sa si available stock stocks " +
     "do does you have has is are there any got sell selling ko kong gusto bumili bibili " +
     "pwede puwede pede paki hanap hanapin need want looking for i a an the of please pls " +
-    "how much magkano presyo price wala nyo ninyo inyo dito diyan dyan tanong lang hello hi good"
+    "how much magkano presyo price wala nyo ninyo inyo dito diyan dyan tanong lang hello hi good " +
+    "salamat thanks thank ty tenkyu lol hey kumusta kamusta musta pilo"
   ).split(" "),
 );
 
 const STORE_INFO_WORDS =
   /\b(hours?|open|close[ds]?|bukas|sarado|oras|anong oras|address|saan|where|location|located|contact|number|numero|phone|tawag|email)\b/i;
 
+// Small talk the keyword search should answer like a person instead of searching for.
+const SMALL_TALK: { pattern: RegExp; words: string[]; reply: (store: Store) => string }[] = [
+  {
+    pattern: /\b(salamat|thanks?|thank you|ty|tenkyu)\b/i,
+    words: ["salamat", "thanks", "thank", "you", "ty", "tenkyu", "po", "maraming", "so", "much"],
+    reply: () => "Walang anuman! Balik ka ha, mas masaya ang tindahan pag nandito ka.",
+  },
+  {
+    pattern: /\b(ha(ha)+|he(he)+|hi(hi)+|lol|joke|biro|knock knock|hugot|banat)\b/i,
+    words: ["haha", "hehe", "hihi", "lol", "joke", "biro", "knock", "hugot", "banat", "ka", "talaga", "ikaw"],
+    reply: () =>
+      "Haha, ikaw talaga! Mahina ang punchline ko ngayon kasi nasa quick search mode ako. Ano'ng hanap mo sa tindahan?",
+  },
+  {
+    pattern: /\b(hi|hello|hey|kumusta|kamusta|musta|good (morning|afternoon|evening)|magandang (umaga|hapon|gabi))\b/i,
+    words: ["hi", "hello", "hey", "kumusta", "kamusta", "musta", "morning", "afternoon", "evening", "magandang", "umaga", "hapon", "gabi", "pilo"],
+    reply: (store) => `Hello! Ako si Pilo. Ano'ng hanap mo sa ${store.name}?`,
+  },
+];
+
+/** A friendly reply when the whole message is small talk, or null when it mentions anything else. */
+function smallTalkReply(message: string, store: Store): string | null {
+  for (const t of SMALL_TALK) {
+    if (!t.pattern.test(message)) continue;
+    const rest = extractKeywords(message)
+      .split(" ")
+      .filter((w) => w && !t.words.includes(w));
+    if (rest.length === 0) return t.reply(store);
+  }
+  return null;
+}
+
 export function extractKeywords(message: string): string {
   return message
     .toLowerCase()
     .replace(/[?!.,"']/g, " ")
     .split(/\s+/)
-    .filter((w) => w && !FILLER.has(w))
+    // Drop filler and laughter ("hahaha", "hehe") so only product words are searched.
+    .filter((w) => w && !FILLER.has(w) && !/^(ha|he|hi)+$/.test(w))
     .join(" ")
     .trim();
 }
@@ -37,6 +71,9 @@ function line(h: InventoryHit): string {
 export async function keywordAnswer(supabase: SupabaseClient, store: Store, message: string): Promise<string> {
   const prefix = "⚡ Quick search mode (the AI assistant is busy right now).\n";
   const keywords = extractKeywords(message);
+
+  const chat = smallTalkReply(message, store);
+  if (chat) return prefix + chat;
 
   if (STORE_INFO_WORDS.test(message) && keywords.split(" ").length <= 3) {
     const status = openStatus(store.hours);
