@@ -3,6 +3,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { OpenBadge } from "@/components/badges";
 import { ContactLinks } from "@/components/contact-links";
+import { Icon } from "@/components/icons";
+import { Pilo } from "@/components/pilo";
+import { StoreAvatar } from "@/components/store-avatar";
 import { DAYS } from "@/lib/constants";
 import { formatHHMM, openStatus } from "@/lib/hours";
 import { getStore } from "./data";
@@ -25,34 +28,49 @@ async function StoreDetails({ params }: { params: PageProps<"/stores/[id]">["par
 
   return (
     <>
-      <p className="text-sm font-semibold text-brand-700">{store.category}</p>
-      <h1 className="mt-1 text-3xl font-bold">{store.name}</h1>
-      <div className="mt-3">
-        <OpenBadge open={status.open} label={status.label} />
-      </div>
-      {store.description && <p className="mt-4 text-stone-700">{store.description}</p>}
+      <section className="card p-5">
+        <div className="flex items-center gap-3">
+          <StoreAvatar name={store.name} size="lg" />
+          <div className="min-w-0">
+            <h1 className="text-2xl leading-tight">{store.name}</h1>
+            <p className="text-sm text-muted">{store.category}</p>
+          </div>
+        </div>
+        <div className="mt-3">
+          <OpenBadge open={status.open} label={status.label} />
+        </div>
+        {store.description && <p className="mt-3 text-stone-700">{store.description}</p>}
 
-      <Link href={`/stores/${store.id}/chat`} className="btn-primary mt-6 w-full py-3.5 text-base sm:w-auto">
-        💬 Chat: ask if it&apos;s in stock
-      </Link>
+        {/* Pilo invites the customer into the chat */}
+        <div className="mt-5 flex items-center gap-3 rounded-[20px] bg-brand-50 p-3 pr-4">
+          <Pilo variant="head" size={44} idle className="shrink-0" />
+          <p className="min-w-0 flex-1 text-sm text-brand-900">
+            Ask me if it&apos;s in stock. I&apos;ll check {store.name}&apos;s live inventory.
+          </p>
+        </div>
+        <Link href={`/stores/${store.id}/chat`} className="btn-primary mt-3 w-full text-base sm:w-auto">
+          <Icon name="chat" size={18} />
+          Ask Pilo
+        </Link>
+      </section>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <section className="card p-5">
-          <h2 className="font-semibold">Location</h2>
+          <h2 className="text-base">Location</h2>
           <p className="mt-1 text-stone-700">{address || "Address not listed"}</p>
           {mapsUrl && (
             <a href={mapsUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-brand-700 hover:underline">
               Open in Google Maps →
             </a>
           )}
-          <h2 className="mt-5 font-semibold">Contact the store</h2>
+          <h2 className="mt-5 text-base">Contact the store</h2>
           <div className="mt-2">
             <ContactLinks contact={store} />
           </div>
         </section>
         <section className="card p-5">
-          <h2 className="font-semibold">Store hours</h2>
-          <dl className="mt-2 divide-y divide-stone-100 text-sm">
+          <h2 className="text-base">Store hours</h2>
+          <dl className="mt-2 divide-y divide-line text-sm">
             {DAYS.map((d) => {
               const h = store.hours[d.key];
               return (
@@ -72,7 +90,10 @@ async function StoreDetails({ params }: { params: PageProps<"/stores/[id]">["par
 export default function StorePage({ params }: PageProps<"/stores/[id]">) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/stores" className="text-sm text-stone-600 hover:text-brand-700">← All stores</Link>
+      <Link href="/stores" className="glass spring inline-flex h-10 items-center gap-1 rounded-full pr-4 pl-3 text-sm font-semibold">
+        <Icon name="back" size={16} strokeWidth={2.2} />
+        All stores
+      </Link>
       <div className="mt-4">
         <Suspense fallback={<div className="card h-64 animate-pulse" />}>
           <StoreDetails params={params} />

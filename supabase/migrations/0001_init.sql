@@ -65,6 +65,16 @@ create index stores_category on public.stores (category);
 -- ---------------------------------------------------------------------------
 -- Products
 -- ---------------------------------------------------------------------------
+-- Generated columns need an IMMUTABLE expression; array_to_string is only STABLE.
+create function public.product_search_text(p_name text, p_aliases text[], p_category text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select lower(p_name || ' ' || array_to_string(p_aliases, ' ') || ' ' || p_category);
+$$;
+
 create table public.products (
   id uuid primary key default gen_random_uuid(),
   store_id uuid not null references public.stores (id) on delete cascade,
@@ -75,9 +85,7 @@ create table public.products (
   price numeric(12, 2) not null check (price >= 0),
   quantity integer not null default 0 check (quantity >= 0),
   low_stock_threshold integer not null default 5 check (low_stock_threshold >= 0),
-  search_text text generated always as (
-    lower(name || ' ' || array_to_string(aliases, ' ') || ' ' || category)
-  ) stored,
+  search_text text generated always as (public.product_search_text(name, aliases, category)) stored,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

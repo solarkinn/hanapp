@@ -1,43 +1,107 @@
 @import "tailwindcss";
 
+/*
+ * Hanapp's native look: calm iOS-style surfaces in the spirit of Tarsi and AppBuildersPH.
+ * Soft white cards on a light ground, a single teal accent, glass navigation and spring motion.
+ */
 @theme {
-  --color-brand-50: #f0fdfa;
+  --color-brand-50: #e6f2f1;
   --color-brand-100: #ccfbf1;
   --color-brand-200: #99f6e4;
   --color-brand-500: #14b8a6;
   --color-brand-600: #0d9488;
   --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
+  --color-brand-800: #0b5e57;
   --color-brand-900: #134e4a;
-  --color-paper: #fafaf7;
-  --color-ink: #1c1f23;
-  --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #f6f8f8;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-line: #eef1f0;
+  --color-well: #f1f4f3;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --shadow-soft: 0 18px 40px -24px rgb(17 24 39 / 0.28);
+  --shadow-lift: 0 10px 24px -18px rgb(17 24 39 / 0.35);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-idle: idle 3.2s ease-in-out infinite;
+  --animate-blink-dot: blink-dot 1.2s ease-in-out infinite;
+
+  @keyframes idle {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    50% {
+      transform: translateY(-3px) rotate(-1deg);
+    }
+  }
+  @keyframes reply-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+  @keyframes blink-dot {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+
+/* Hand-lettered cardboard signs on the landing page. Inline, because the font's variable is set on the page, not :root. */
+@theme inline {
+  --font-marker: var(--font-permanent-marker), "Marker Felt", cursive;
 }
 
 @layer base {
   body {
     @apply bg-paper text-ink antialiased;
   }
-  h1, h2, h3 {
-    @apply font-display tracking-tight;
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-extrabold tracking-tight;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-600;
   }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* A new chat reply arriving. */
+@utility reply-in {
+  animation: reply-in 0.45s var(--ease-spring) both;
+  transform-origin: bottom left;
+}
+
+/* Press feedback: a quick squish that springs back. */
+@utility spring {
+  @apply transition-transform duration-300 ease-(--ease-spring) active:scale-95;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
-    disabled:cursor-not-allowed disabled:opacity-60;
+  @apply spring inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold
+    disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-primary {
-  @apply btn bg-brand-700 text-white shadow-sm hover:bg-brand-800;
+  @apply btn bg-brand-700 text-white shadow-lift hover:bg-brand-800;
 }
 
 @utility btn-secondary {
-  @apply btn border border-stone-300 bg-white text-ink hover:bg-stone-50;
+  @apply btn bg-white text-ink shadow-lift hover:bg-well;
 }
 
 @utility btn-ghost {
@@ -45,16 +109,35 @@
 }
 
 @utility btn-danger {
-  @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+  @apply btn bg-white text-red-700 shadow-lift hover:bg-red-50;
 }
 
 @utility card {
-  @apply rounded-2xl border border-stone-200 bg-white;
+  @apply rounded-[26px] bg-white shadow-soft;
+}
+
+/* Frosted surface for navigation and floating controls. */
+@utility glass {
+  @apply border border-white/70 bg-white/70 shadow-lift backdrop-blur-[22px] backdrop-saturate-180;
+}
+
+/* A white rounded square holding a line icon, like an iOS quick action. */
+@utility tile {
+  @apply grid size-14 place-items-center rounded-[18px] bg-white text-brand-700 shadow-lift;
+}
+
+@utility pill {
+  @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap;
+}
+
+/* Segmented control: a well with one raised option. */
+@utility segmented {
+  @apply flex rounded-full bg-well p-[3px] text-sm font-semibold;
 }
 
 @utility input {
-  @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-ink placeholder:text-stone-400
-    focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100;
+  @apply min-h-11 w-full rounded-2xl border border-transparent bg-white px-4 py-2.5 text-base text-ink shadow-lift
+    placeholder:text-stone-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-50 focus:outline-none;
 }
 
 @utility label {
@@ -62,5 +145,5 @@
 }
 
 @utility hint {
-  @apply mt-1 text-xs text-stone-500;
+  @apply mt-1 text-xs text-muted;
 }

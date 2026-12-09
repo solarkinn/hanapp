@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { OpenBadge } from "@/components/badges";
+import { Icon } from "@/components/icons";
+import { StoreAvatar } from "@/components/store-avatar";
 import { distanceKm } from "@/lib/format";
 
 export type StoreCard = {
@@ -67,8 +69,9 @@ export function StoreList({ stores }: { stores: StoreCard[] }) {
             <button className="btn-ghost py-1.5" onClick={() => setHere(null)}>Clear</button>
           </>
         ) : (
-          <button className="btn-secondary py-1.5" onClick={locate} disabled={locating}>
-            {locating ? "Locating…" : "📍 Near me"}
+          <button className="btn-secondary" onClick={locate} disabled={locating}>
+            <Icon name="pin" size={16} className="text-brand-700" />
+            {locating ? "Locating…" : "Near me"}
           </button>
         )}
         <span className="ml-auto text-stone-500">{shown.length} store{shown.length === 1 ? "" : "s"}</span>
@@ -83,15 +86,18 @@ export function StoreList({ stores }: { stores: StoreCard[] }) {
         <ul className="grid gap-3 sm:grid-cols-2">
           {shown.map((s) => (
             <li key={s.id}>
-              <Link href={`/stores/${s.id}`} className="card flex h-full flex-col gap-1.5 p-4 transition hover:border-brand-600 hover:shadow-sm">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-semibold text-ink">{s.name}</h2>
-                  {s.km != null && <span className="shrink-0 text-xs text-stone-500">{s.km.toFixed(1)} km</span>}
-                </div>
-                <p className="text-xs font-semibold text-brand-700">{s.category}</p>
-                {s.address && <p className="text-sm text-stone-600">{s.address}</p>}
-                <div className="mt-auto pt-2">
-                  <OpenBadge open={s.status.open} label={s.status.label} />
+              <Link href={`/stores/${s.id}`} className="card spring flex h-full gap-3 p-4">
+                <StoreAvatar name={s.name} />
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="font-sans text-base font-semibold tracking-normal text-ink">{s.name}</h2>
+                    {s.km != null && <span className="shrink-0 text-xs text-muted">{s.km.toFixed(1)} km</span>}
+                  </div>
+                  <p className="text-xs font-semibold text-brand-700">{s.category}</p>
+                  {s.address && <p className="text-sm text-stone-600">{s.address}</p>}
+                  <div className="mt-auto pt-1.5">
+                    <OpenBadge open={s.status.open} label={s.status.label} />
+                  </div>
                 </div>
               </Link>
             </li>

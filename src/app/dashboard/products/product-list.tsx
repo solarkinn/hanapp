@@ -32,8 +32,8 @@ function StockStepper({ product }: { product: Product }) {
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex items-center gap-1" aria-busy={pending}>
-        <button className="btn-secondary size-10 p-0 text-lg" aria-label={`Remove one ${product.name}`} onClick={() => change({ delta: -1 })} disabled={qty <= 0}>−</button>
+      <div className="flex items-center rounded-full bg-well" aria-busy={pending}>
+        <button className="spring size-11 rounded-full text-xl text-ink disabled:text-stone-300" aria-label={`Remove one ${product.name}`} onClick={() => change({ delta: -1 })} disabled={qty <= 0}>−</button>
         {editing ? (
           <input
             autoFocus
@@ -42,7 +42,7 @@ function StockStepper({ product }: { product: Product }) {
             inputMode="numeric"
             defaultValue={qty}
             aria-label={`Set stock for ${product.name}`}
-            className="input h-10 w-20 px-2 text-center"
+            className="h-10 w-16 rounded-xl bg-white px-2 text-center font-display text-lg font-black outline-none focus:ring-2 focus:ring-brand-600"
             onBlur={(e) => {
               setEditing(false);
               const v = Number(e.target.value);
@@ -51,11 +51,11 @@ function StockStepper({ product }: { product: Product }) {
             onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           />
         ) : (
-          <button className="h-10 min-w-14 rounded-xl px-2 text-center font-display text-lg font-semibold hover:bg-stone-100" onClick={() => setEditing(true)} title="Tap to type a number">
+          <button className="h-10 min-w-10 rounded-xl px-1 text-center font-display text-lg font-black hover:bg-white" onClick={() => setEditing(true)} title="Tap to type a number">
             {qty}
           </button>
         )}
-        <button className="btn-secondary size-10 p-0 text-lg" aria-label={`Add one ${product.name}`} onClick={() => change({ delta: 1 })}>+</button>
+        <button className="spring size-11 rounded-full text-xl text-brand-700" aria-label={`Add one ${product.name}`} onClick={() => change({ delta: 1 })}>+</button>
       </div>
       {error && <p className="text-xs text-red-700">{error}</p>}
     </div>
@@ -75,27 +75,38 @@ export function ProductList({ products }: { products: Product[] }) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <input className="input flex-1" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" />
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-brand-700" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
-          Low stock only ({lowCount})
-        </label>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <input className="input sm:flex-1" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" />
+        <div className="segmented sm:w-72" role="group" aria-label="Filter products">
+          {[
+            { on: !lowOnly, label: "All", set: false },
+            { on: lowOnly, label: `Needs restock (${lowCount})`, set: true },
+          ].map((o) => (
+            <button
+              key={o.label}
+              aria-pressed={o.on}
+              onClick={() => setLowOnly(o.set)}
+              className={`min-h-10 flex-1 rounded-full px-3 ${o.on ? "bg-white text-ink shadow-sm" : "text-stone-600"}`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
       </div>
-      <ul className="card divide-y divide-stone-100">
+      <ul className="card divide-y divide-line px-4">
         {shown.map((p) => {
           const status = stockStatus(p.quantity, p.low_stock_threshold);
           return (
-            <li key={p.id} className={`flex items-center gap-3 p-3 ${status !== "in_stock" ? "bg-amber-50/40" : ""}`}>
+            <li key={p.id} className="flex items-center gap-3 py-3">
               <Link href={`/dashboard/products/${p.id}`} className="min-w-0 flex-1">
                 <p className="truncate font-semibold hover:text-brand-700">{p.name}</p>
                 <p className="text-sm text-stone-600">
                   {formatPeso(Number(p.price))} / {p.unit}
-                  {p.category && <span className="text-stone-400"> · {p.category}</span>}
+                  {p.category && <span className="text-muted"> · {p.category}</span>}
                 </p>
                 <div className="mt-1 flex items-center gap-2">
                   <StockBadge status={status} />
-                  <span className="text-xs text-stone-400">Updated {timeAgo(p.updated_at, now)}</span>
+                  <span className="text-xs text-muted">Updated {timeAgo(p.updated_at, now)}</span>
                 </div>
               </Link>
               <StockStepper key={`${p.id}:${p.quantity}`} product={p} />

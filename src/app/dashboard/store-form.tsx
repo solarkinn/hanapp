@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FormMessage } from "@/components/form-message";
+import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormAction } from "@/components/use-form-action";
 import { DAYS, STORE_CATEGORIES } from "@/lib/constants";
@@ -71,7 +72,10 @@ export function StoreForm({ store }: { store?: Store }) {
             <input className="input" name="latitude" inputMode="decimal" placeholder="Latitude" aria-label="Latitude" value={coords.lat} onChange={(e) => setCoords({ ...coords, lat: e.target.value })} />
             <input className="input" name="longitude" inputMode="decimal" placeholder="Longitude" aria-label="Longitude" value={coords.lng} onChange={(e) => setCoords({ ...coords, lng: e.target.value })} />
           </div>
-          <button type="button" className="btn-ghost mt-2 px-2 py-1.5" onClick={useMyLocation}>📍 Use my current location</button>
+          <button type="button" className="btn-ghost mt-2 px-2 py-1.5" onClick={useMyLocation}>
+            <Icon name="pin" size={16} />
+            Use my current location
+          </button>
           {geoMsg && <p className="hint">{geoMsg}</p>}
         </div>
       </section>

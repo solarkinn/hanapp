@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon, type IconName } from "@/components/icons";
 
-const TABS = [
-  { href: "/dashboard", label: "Today", icon: "🏠" },
-  { href: "/dashboard/products", label: "Products", icon: "📦" },
-  { href: "/dashboard/sales", label: "Sales", icon: "🧾" },
-  { href: "/dashboard/reports", label: "Reports", icon: "📄" },
-  { href: "/dashboard/store", label: "Store", icon: "🏪" },
+const TABS: { href: string; label: string; icon: IconName }[] = [
+  { href: "/dashboard", label: "Today", icon: "home" },
+  { href: "/dashboard/products", label: "Products", icon: "box" },
+  { href: "/dashboard/sales", label: "Sales", icon: "receipt" },
+  { href: "/dashboard/reports", label: "Reports", icon: "report" },
+  { href: "/dashboard/store", label: "Store", icon: "store" },
 ];
 
 export function DashboardNav() {
@@ -23,23 +24,26 @@ export function NavTabs({ path }: { path: string }) {
   return (
     <nav
       aria-label="Store dashboard"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white sm:static sm:rounded-2xl sm:border"
+      className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-full p-1.5 sm:static sm:mx-auto sm:w-fit"
     >
-      <ul className="mx-auto grid max-w-5xl grid-cols-5">
-        {TABS.map((t) => (
-          <li key={t.href}>
-            <Link
-              href={t.href}
-              aria-current={active(t.href) ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2 text-xs font-semibold sm:flex-row sm:justify-center sm:gap-2 sm:py-3 sm:text-sm ${
-                active(t.href) ? "text-brand-700" : "text-stone-500 hover:text-ink"
-              }`}
-            >
-              <span aria-hidden className="text-lg sm:text-base">{t.icon}</span>
-              {t.label}
-            </Link>
-          </li>
-        ))}
+      <ul className="grid grid-cols-5 gap-1 sm:flex">
+        {TABS.map((t) => {
+          const on = active(t.href);
+          return (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                aria-current={on ? "page" : undefined}
+                className={`spring flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+                  on ? "bg-brand-700/10 text-brand-700" : "text-stone-600 hover:text-ink"
+                }`}
+              >
+                <Icon name={t.icon} size={20} strokeWidth={on ? 2.1 : 1.8} />
+                {t.label}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
