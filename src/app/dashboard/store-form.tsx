@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { useRef, useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
@@ -8,6 +9,12 @@ import { useFormAction } from "@/components/use-form-action";
 import { DAYS, STORE_CATEGORIES } from "@/lib/constants";
 import type { Store, StoreHours } from "@/lib/types";
 import { saveStore } from "./actions";
+
+// Leaflet reads `window` when imported, and most owners never open the map: load it on demand.
+const MapPicker = dynamic(() => import("./map-picker").then((m) => m.MapPicker), {
+  ssr: false,
+  loading: () => <div className="h-72 w-full animate-pulse rounded-[22px] bg-stone-100 sm:h-80" />,
+});
 
 const DEFAULT_HOURS: StoreHours = Object.fromEntries(
   DAYS.map((d) => [d.key, d.key === "sun" ? null : { open: "08:00", close: "18:00" }]),
@@ -21,6 +28,21 @@ export function StoreForm({ store }: { store?: Store }) {
     lng: store?.longitude?.toString() ?? "",
   });
   const [geoMsg, setGeoMsg] = useState("");
+  const [showMap, setShowMap] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const lat = Number(coords.lat);
+  const lng = Number(coords.lng);
+  const pinned =
+    coords.lat.trim() !== "" && coords.lng.trim() !== "" && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+      ? { lat, lng }
+      : null;
+
+  function addressQuery() {
+    const form = formRef.current;
+    const field = (name: string) => (form?.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? "";
+    return [field("address"), field("city"), "Philippines"].filter(Boolean).join(", ");
+  }
 
   const setDay = (key: keyof StoreHours, value: StoreHours[keyof StoreHours]) => setHours((h) => ({ ...h, [key]: value }));
 
@@ -29,14 +51,14 @@ export function StoreForm({ store }: { store?: Store }) {
     navigator.geolocation?.getCurrentPosition(
       (p) => {
         setCoords({ lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) });
-        setGeoMsg("Location set. Make sure you're at the store.");
+        setGeoMsg(showMap ? "Pin moved to where you are. Drag it if the store is somewhere else." : "Location set. Make sure you're at the store.");
       },
       () => setGeoMsg("Couldn't get your location."),
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form ref={formRef} onSubmit={onSubmit} className="space-y-6">
       <section className="card space-y-4 p-5">
         <h2 className="font-semibold">Store details</h2>
         <div>
@@ -72,11 +94,28 @@ export function StoreForm({ store }: { store?: Store }) {
             <input className="input" name="latitude" inputMode="decimal" placeholder="Latitude" aria-label="Latitude" value={coords.lat} onChange={(e) => setCoords({ ...coords, lat: e.target.value })} />
             <input className="input" name="longitude" inputMode="decimal" placeholder="Longitude" aria-label="Longitude" value={coords.lng} onChange={(e) => setCoords({ ...coords, lng: e.target.value })} />
           </div>
-          <button type="button" className="btn-ghost mt-2 px-2 py-1.5" onClick={useMyLocation}>
-            <Icon name="pin" size={16} />
-            Use my current location
-          </button>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" className="btn-secondary px-3 py-2" onClick={() => setShowMap((v) => !v)} aria-expanded={showMap}>
+              <Icon name="pin" size={16} />
+              {showMap ? "Hide map" : pinned ? "Adjust pin on map" : "Pin it on the map"}
+            </button>
+            <button type="button" className="btn-ghost px-2 py-1.5" onClick={useMyLocation}>
+              Use my current location
+            </button>
+          </div>
           {geoMsg && <p className="hint">{geoMsg}</p>}
+          {showMap && (
+            <div className="mt-3">
+              <MapPicker
+                value={pinned}
+                onChange={(p) => {
+                  setCoords({ lat: p.lat.toFixed(6), lng: p.lng.toFixed(6) });
+                  setGeoMsg("");
+                }}
+                getAddress={addressQuery}
+              />
+            </div>
+          )}
         </div>
       </section>
 
