@@ -11,6 +11,8 @@ import { Pabili } from "./scenes/Pabili";
 import { Problem } from "./scenes/Problem";
 import { beats } from "./time";
 import { VoiceOver } from "./VoiceOver";
+import { BackgroundMusic, MusicCredit } from "./BackgroundMusic";
+import { Sequence } from "remotion";
 
 /**
  * Hanapp mockup, 16:9 like a slide deck. Scenes: intro, the wasted-trip problem, asking Pilo,
@@ -57,5 +59,10 @@ export const HanappMockup = () => (
     </TransitionSeries.Sequence>
   </TransitionSeries>
   <VoiceOver />
+  <BackgroundMusic />
+  {/* Outro starts at beat 1932 (see VoiceOver.tsx). */}
+  <Sequence name="Music credit" from={beats(1932)}>
+    <MusicCredit />
+  </Sequence>
   </>
 );
