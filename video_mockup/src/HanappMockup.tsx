@@ -15,29 +15,29 @@ import { VoiceOver } from "./VoiceOver";
 /**
  * Hanapp mockup, 16:9 like a slide deck. Scenes: intro, the wasted-trip problem, asking Pilo,
  * ordering in the chat, the owner's live dashboard, the stores it's for, and the call to action.
- * Timed in 30 fps beats (see time.ts), rendered at 60 fps: 2118 beats of scenes minus 6 transitions x 18 beats
- * = 2010 beats = 67 s. Scene lengths fit the Taglish voice-over (VoiceOver.tsx); change both together.
+ * Timed in 30 fps beats (see time.ts), rendered at 60 fps: 2313 beats of scenes minus 6 transitions x 18 beats
+ * = 2205 beats = 73.5 s. Scene lengths fit the English voice-over (VoiceOver.tsx); change both together.
  */
 export const HanappMockup = () => (
   <>
   <TransitionSeries>
-    <TransitionSeries.Sequence name="Intro" durationInFrames={beats(228)}>
+    <TransitionSeries.Sequence name="Intro" durationInFrames={beats(189)}>
       <Intro name="Intro scene" style={{ backgroundColor: "#ffcf4a" }} />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: beats(18) })} />
-    <TransitionSeries.Sequence name="Problem" durationInFrames={beats(195)}>
+    <TransitionSeries.Sequence name="Problem" durationInFrames={beats(222)}>
       <Problem name="Problem scene" style={{ backgroundColor: "#0b3b37" }} />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={springTiming({ config: { damping: 200 }, durationInFrames: beats(18) })} />
-    <TransitionSeries.Sequence name="Ask Pilo" durationInFrames={beats(375)}>
+    <TransitionSeries.Sequence name="Ask Pilo" durationInFrames={beats(417)}>
       <AskPilo name="Ask Pilo scene" style={{ backgroundColor: "#f6f8f8" }} />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={springTiming({ config: { damping: 200 }, durationInFrames: beats(18) })} />
-    <TransitionSeries.Sequence name="Pabili" durationInFrames={beats(465)}>
+    <TransitionSeries.Sequence name="Pabili" durationInFrames={beats(513)}>
       <Pabili name="Pabili scene" style={{ backgroundColor: "#e6f2f1" }} />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={wipe({ direction: "from-left" })} timing={linearTiming({ durationInFrames: beats(18) })} />
-    <TransitionSeries.Sequence name="Owner dashboard" durationInFrames={beats(390)}>
+    <TransitionSeries.Sequence name="Owner dashboard" durationInFrames={beats(447)}>
       <Owner
         name="Owner scene"
         style={{
@@ -48,11 +48,11 @@ export const HanappMockup = () => (
       />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: beats(18) })} />
-    <TransitionSeries.Sequence name="Empower" durationInFrames={beats(240)}>
+    <TransitionSeries.Sequence name="Empower" durationInFrames={beats(252)}>
       <Empower name="Empower scene" style={{ backgroundColor: "#111827" }} />
     </TransitionSeries.Sequence>
     <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: beats(18) })} />
-    <TransitionSeries.Sequence name="Outro" durationInFrames={beats(225)}>
+    <TransitionSeries.Sequence name="Outro" durationInFrames={beats(273)}>
       <Outro name="Outro scene" style={{ backgroundColor: "#ffcf4a" }} />
     </TransitionSeries.Sequence>
   </TransitionSeries>
