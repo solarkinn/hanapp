@@ -47,7 +47,7 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/dashboard/r
               <div className="rounded-xl bg-stone-50 p-2"><p className="text-xs text-stone-500">Transactions</p><p className="font-semibold">{latest.totals.transactions}</p></div>
               <div className="rounded-xl bg-stone-50 p-2"><p className="text-xs text-stone-500">Items</p><p className="font-semibold">{latest.totals.itemsSold}</p></div>
             </div>
-            <a href={`/api/reports/${latest.id}/pdf`} className="btn-primary mt-4 w-full" target="_blank" rel="noreferrer">Download PDF</a>
+            <a href={`/api/reports/${latest.id}/pdf`} className="btn-primary mt-4 w-full" download>Download PDF</a>
           </article>
         )}
 
@@ -65,7 +65,7 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/dashboard/r
                       {formatPeso(r.totals.totalSales)} · {r.totals.transactions} sales · made {formatTime(r.generated_at)}
                     </p>
                   </div>
-                  <a href={`/api/reports/${r.id}/pdf`} className="btn-ghost px-3 py-1.5" target="_blank" rel="noreferrer">PDF ↓</a>
+                  <a href={`/api/reports/${r.id}/pdf`} className="btn-ghost px-3 py-1.5" download>PDF ↓</a>
                 </li>
               ))}
             </ul>

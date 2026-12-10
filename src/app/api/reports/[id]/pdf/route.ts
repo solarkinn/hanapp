@@ -3,11 +3,15 @@ import type { AiSummary, ReportTotals } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 
 // Re-renders a saved report snapshot as a PDF. RLS limits this to the store owner.
-export async function GET(_request: Request, ctx: RouteContext<"/api/reports/[id]/pdf">) {
+export async function GET(request: Request, ctx: RouteContext<"/api/reports/[id]/pdf">) {
   const { id } = await ctx.params;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return new Response("Please log in", { status: 401 });
+  // Opened without the session (e.g. from a home-screen app or in-app browser): send them to log in
+  // and back to their reports, instead of a bare text page.
+  if (!auth.user) {
+    return Response.redirect(new URL(`/login?next=${encodeURIComponent("/dashboard/reports")}`, request.url), 303);
+  }
 
   const { data } = await supabase
     .from("daily_reports")
@@ -22,7 +26,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/reports/[id
   return new Response(new Uint8Array(pdf), {
     headers: {
       "content-type": "application/pdf",
-      "content-disposition": `inline; filename="${filename}"`,
+      // attachment: the browser saves the file and stays on the reports page.
+      "content-disposition": `attachment; filename="${filename}"`,
       "cache-control": "private, no-store",
     },
   });

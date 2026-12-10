@@ -18,7 +18,7 @@ export function GenerateReportForm({ defaultDate, today }: { defaultDate: string
       </SubmitButton>
       <FormMessage state={state} />
       {state?.reportId && (
-        <a href={`/api/reports/${state.reportId}/pdf`} target="_blank" rel="noreferrer" className="btn-secondary w-full">
+        <a href={`/api/reports/${state.reportId}/pdf`} download className="btn-secondary w-full">
           Download PDF
         </a>
       )}
