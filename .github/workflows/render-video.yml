@@ -1,0 +1,44 @@
+# Renders the Remotion mockup (video_mockup/) on GitHub's servers, so no local machine has to.
+# Runs on every push to mockup/video that touches the video, or manually from the Actions tab.
+# The MP4 is attached to the run as the "hanapp-mockup" artifact.
+name: Render video mockup
+
+on:
+  push:
+    branches: ["mockup/video"]
+    paths: ["video_mockup/**", ".github/workflows/render-video.yml"]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: video_mockup
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: video_mockup/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download Chrome Headless Shell
+        run: npx remotion browser ensure
+
+      - name: Render HanappMockup (1920x1080, 60 fps, with voice-over)
+        run: npx remotion render HanappMockup out/hanapp-mockup.mp4 --log=info
+
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: hanapp-mockup
+          path: video_mockup/out/hanapp-mockup.mp4
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
