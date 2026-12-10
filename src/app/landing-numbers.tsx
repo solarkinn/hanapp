@@ -33,7 +33,9 @@ export async function LandingNumbers() {
       <h2 id="numbers" className="text-3xl sm:text-4xl">On Hanapp right now</h2>
       <dl className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
         {items.map((i) => (
-          <div key={i.label} className="card flex flex-col-reverse gap-1 p-4 sm:p-6">
+          // column-reverse keeps <dt> before <dd> in the markup; justify-end pins the number to the top so
+          // all three line up even when a label wraps to two lines.
+          <div key={i.label} className="card flex flex-col-reverse justify-end gap-1 p-4 sm:p-6">
             <dt className="text-sm text-stone-600 sm:text-base">{i.label}</dt>
             <dd className="font-display text-3xl font-black text-brand-700 sm:text-6xl">{i.value.toLocaleString("en-PH")}</dd>
           </div>

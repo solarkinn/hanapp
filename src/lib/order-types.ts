@@ -58,20 +58,23 @@ function decodeDraft(payload: string): OrderDraft | null {
 
 export type MessagePart = { type: "text"; text: string } | { type: "draft"; draft: OrderDraft };
 
+// Chat bubbles are plain text, so drop markdown bold the model sometimes adds ("**Nail**").
+const plain = (text: string) => text.replace(/\*\*/g, "");
+
 /** Split an assistant message into text and order-draft cards. */
 export function splitMessage(content: string): MessagePart[] {
   const parts: MessagePart[] = [];
   let last = 0;
   for (const m of content.matchAll(DRAFT_MARKER)) {
     const text = content.slice(last, m.index).trim();
-    if (text) parts.push({ type: "text", text });
+    if (text) parts.push({ type: "text", text: plain(text) });
     const draft = decodeDraft(m[1]);
     if (draft) parts.push({ type: "draft", draft });
     last = m.index + m[0].length;
   }
   // Hide a marker that is still streaming in.
   const rest = content.slice(last).replace(/\[\[order-draft:[A-Za-z0-9_-]*$/, "").trim();
-  if (rest) parts.push({ type: "text", text: rest });
+  if (rest) parts.push({ type: "text", text: plain(rest) });
   return parts;
 }
 
