@@ -1,3 +1,5 @@
+import type { Wallet } from "./order-types";
+
 export type Role = "customer" | "owner" | "staff";
 
 export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
@@ -18,6 +20,12 @@ export type Store = {
   contact_phone: string;
   contact_email: string;
   contact_link: string;
+  photo_path: string;
+  /** Empty when the store only takes cash. */
+  payment_wallet: Wallet | "";
+  payment_account_name: string;
+  payment_account_number: string;
+  payment_qr_path: string;
   created_at: string;
 };
 

@@ -1,6 +1,7 @@
 // The owner's automated dashboard: everything is computed from sales, products and orders
 // on each refresh. Pure functions, no I/O, so the numbers are easy to check.
 import { formatPeso } from "./format";
+import type { PaymentStatus } from "./order-types";
 import { stockStatus } from "./stock";
 import { manilaDate } from "./time";
 
@@ -14,6 +15,8 @@ export type PendingOrder = {
   total: number;
   created_at: string;
   expires_at: string;
+  payment_status: PaymentStatus;
+  payment_ref: string | null;
   order_items: { product_name: string; quantity: number; unit: string }[];
 };
 
@@ -62,7 +65,8 @@ export function buildDashboard(input: {
     /** Percent change vs yesterday up to the same time of day; null when yesterday had nothing yet. */
     vsYesterday: yesterdaySoFar > 0 ? Math.round(((totalToday - yesterdaySoFar) / yesterdaySoFar) * 100) : null,
     pendingCount: pending.length,
-    pendingValue: pending.reduce((t, o) => t + Number(o.total), 0),
+    /** Cash still to collect: orders already paid by wallet don't count. */
+    pendingValue: pending.filter((o) => o.payment_status !== "confirmed").reduce((t, o) => t + Number(o.total), 0),
   };
 
   // Today by hour: store-ish hours, widened to include any sale and the current hour.
@@ -116,12 +120,19 @@ export function buildDashboard(input: {
 
   // Pilo's insights, most urgent first.
   const insights: Insight[] = [];
+  const toCheck = pending.filter((o) => o.payment_status === "submitted");
+  if (toCheck.length) {
+    insights.push({
+      tone: "action",
+      text: `${toCheck.length === 1 ? `${toCheck[0].customer_name} says they paid` : `${toCheck.length} customers say they paid`}. Check your wallet, then confirm the payment.`,
+    });
+  }
   if (pending.length) {
     insights.push({
       tone: "action",
-      text: `${pending.length} order${pending.length === 1 ? " is" : "s are"} waiting for pickup (${formatPeso(kpis.pendingValue)}). Set the items aside for ${pending.length === 1 ? "the customer" : "your customers"}.`,
+      text: `${pending.length} order${pending.length === 1 ? " is" : "s are"} waiting for pickup (${formatPeso(kpis.pendingValue)} to collect). Set the items aside for ${pending.length === 1 ? "the customer" : "your customers"}.`,
     });
-    const soon = pending.find((o) => new Date(o.expires_at).getTime() - now.getTime() < 2 * HOUR_MS);
+    const soon = pending.find((o) => !["submitted", "confirmed"].includes(o.payment_status) && new Date(o.expires_at).getTime() - now.getTime() < 2 * HOUR_MS);
     if (soon) insights.push({ tone: "action", text: `Order ${soon.code} expires within 2 hours. Text ${soon.customer_name} a reminder.` });
   }
   for (const p of restock.slice(0, 2)) {

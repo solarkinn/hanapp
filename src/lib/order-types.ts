@@ -1,5 +1,11 @@
 // Order shapes shared by the server, the chat and the receipt UI (no server-only imports).
 
+export type Wallet = "gcash" | "maya" | "qrph";
+export const WALLET_LABEL: Record<Wallet, string> = { gcash: "GCash", maya: "Maya", qrph: "QR Ph (any bank or wallet)" };
+
+/** A customer's payment is only a claim ("submitted") until the owner checks their wallet. */
+export type PaymentStatus = "unpaid" | "submitted" | "confirmed" | "rejected" | "refund_due" | "refunded";
+
 export type OrderStatus = "pending" | "completed" | "cancelled" | "expired";
 
 /** A receipt as returned by the get_order database function. */
@@ -14,21 +20,45 @@ export type Receipt = {
   customerName: string;
   /** Masked (••••••4567) unless the viewer owns the store. */
   customerPhone: string;
-  store: { id: string; name: string; address: string; phone: string };
-  items: { name: string; unit: string; quantity: number; unitPrice: number; total: number }[];
+  paymentStatus: PaymentStatus;
+  /** Last 4 characters only, unless the viewer owns the store. */
+  paymentRef: string | null;
+  store: {
+    id: string;
+    name: string;
+    address: string;
+    phone: string;
+    /** Null when the store only takes cash. */
+    payment: { wallet: Wallet; accountName: string; accountNumber: string; qrPath: string } | null;
+  };
+  items: { productId: string | null; name: string; unit: string; quantity: number; unitPrice: number; total: number }[];
 };
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
-  pending: "Reserved, pay at the store",
+  pending: "Reserved, not paid yet",
   completed: "Paid and picked up",
   cancelled: "Cancelled",
   expired: "Expired, not picked up",
 };
 
+/** Status in the customer's words, including where the payment stands. */
+export function receiptStatusLabel(r: Pick<Receipt, "status" | "paymentStatus">): string {
+  if (r.paymentStatus === "refund_due") return "Cancelled, refund due";
+  if (r.paymentStatus === "refunded") return "Cancelled, refunded";
+  if (r.status === "pending" && r.paymentStatus === "submitted") return "Store is checking payment";
+  if (r.status === "pending" && r.paymentStatus === "confirmed") return "Paid, ready for pickup";
+  if (r.status === "pending" && r.paymentStatus === "rejected") return "Payment not found";
+  return ORDER_STATUS_LABEL[r.status];
+}
+
 /** What Pilo prepares from a chat message. Nothing is reserved until the customer confirms. */
 export type OrderDraft = {
   storeId: string;
   storeName: string;
+  /** The wallet this store accepts, or null for cash only. */
+  wallet: Wallet | null;
+  /** The customer asked to pay with a wallet, so open the payment steps right after confirming. */
+  payNow?: boolean;
   items: { productId: string; name: string; unit: string; unitPrice: number; quantity: number; available: number }[];
   /** Things Pilo could not add, e.g. "Teflon Tape is out of stock". */
   notes: string[];

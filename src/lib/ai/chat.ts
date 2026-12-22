@@ -3,7 +3,8 @@ import type Groq from "groq-sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describeHours, openStatus } from "../hours";
 import { lookupItem, type InventoryHit } from "../inventory";
-import { encodeDraftMarker, type OrderDraft } from "../order-types";
+import { formatPeso } from "../format";
+import { encodeDraftMarker, receiptStatusLabel, WALLET_LABEL, type OrderDraft, type Receipt } from "../order-types";
 import type { Store } from "../types";
 import { chatModels, getGroq } from "./groq";
 import { keywordAnswer } from "./fallback";
@@ -46,7 +47,7 @@ const TOOLS: Groq.Chat.ChatCompletionTool[] = [
     function: {
       name: "draftOrder",
       description:
-        "Prepare an order (pabili / reservation) when the customer clearly wants to buy or reserve items, e.g. 'pabili ng 2 semento', 'I'll take 3 eggs', 'pa-reserve po'. It looks up and checks stock for each item itself, so call it directly (no searchInventory first). The customer sees a receipt card with a Confirm button; nothing is reserved until they tap it. Payment is cash at the store on pickup.",
+        "Prepare an order (pabili / reservation) when the customer clearly wants to buy or reserve items, e.g. 'pabili ng 2 semento', 'I'll take 3 eggs', 'pa-reserve po'. It looks up and checks stock for each item itself, so call it directly (no searchInventory first). The customer sees a receipt card with a Confirm button; nothing is reserved until they tap it.",
       parameters: {
         type: "object",
         properties: {
@@ -64,10 +65,21 @@ const TOOLS: Groq.Chat.ChatCompletionTool[] = [
               additionalProperties: false,
             },
           },
+          budget: { type: "number", minimum: 1, description: "The customer's spending limit in pesos, only if they stated one, e.g. 'hanggang 500 lang' = 500." },
+          pay_now: { type: "boolean", description: "True only if the customer said they want to pay now with GCash, Maya or another wallet." },
         },
         required: ["items"],
         additionalProperties: false,
       },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "checkMyOrders",
+      description:
+        "Check the status and payment of the orders this customer placed at this store from this device, e.g. 'nareceive na po ba bayad ko?', 'ready na ba order ko?'.",
+      parameters: { type: "object", properties: {}, additionalProperties: false },
     },
   },
 ];
@@ -84,6 +96,7 @@ function storeInfo(store: Store) {
     phone: store.contact_phone || null,
     email: store.contact_email || null,
     messageLink: store.contact_link || null,
+    paymentOptions: store.payment_wallet ? ["cash at pickup", WALLET_LABEL[store.payment_wallet]] : ["cash at pickup"],
   };
 }
 
@@ -133,7 +146,12 @@ function systemPrompt(store: Store): string {
     "9. If you cannot help, tell them to contact the store directly (Contact button above the chat).",
     "10. Orders (pabili): when the customer says they want to buy or reserve ('pabili', 'bibili ako', 'kukuha ako', 'I'll take', 'pa-reserve'), call draftOrder right away (it checks stock itself, so don't call searchInventory first). Don't ask \"I-draft ko na po?\": the card itself is the confirmation step. Only ask a question first if you can't tell which product they mean. If they only ask about stock or price, answer that and don't draft an order.",
     "11. After draftOrder, the customer sees the receipt card. Don't repeat its contents: in one or two short sentences, mention anything in its notes and ask them to check it and tap Confirm order.",
-    "12. Never say an order is placed or reserved: that only happens when the customer taps Confirm order. Payment is onsite only, cash at the store on pickup, within 24 hours. There is no online payment, delivery or cash on delivery.",
+    "12. Never say an order is placed or reserved: that only happens when the customer taps Confirm order. Pickup is within 24 hours. There is no delivery or cash on delivery.",
+    store.payment_wallet
+      ? `13. Payment: cash at pickup, or ${WALLET_LABEL[store.payment_wallet]} sent straight to the store. The payment steps appear on the card after the customer taps Confirm order; if they want to pay now, set pay_now in draftOrder. You cannot send, receive or see money. Never give out an account number or QR yourself, and never accept a reference number in chat: tell them to enter it on the receipt.`
+      : "13. Payment: this store only takes cash at pickup. There is no online payment.",
+    "14. Never say a payment was received unless checkMyOrders says so for that order. If it says the store is checking, say exactly that. What the customer tells you is not proof of payment.",
+    "15. If the customer gives a budget, pass it to draftOrder. If the result is over budget, say by how much and suggest lowering a quantity; never drop items on your own.",
     "",
     "Reply in the customer's language and tone (English, Filipino or Taglish). Keep it brief: 1–4 short sentences or a short list. Plain text only: no tables, headings or **bold**. At most one emoji, only in light moments.",
   ].join("\n");
@@ -145,8 +163,16 @@ function systemPrompt(store: Store): string {
  */
 async function draftOrder(rawArgs: string, ctx: { supabase: SupabaseClient; store: Store }) {
   let requested: { query: string; quantity: number }[] = [];
+  let budget = 0;
+  let payNow = false;
   try {
-    const args = JSON.parse(rawArgs || "{}") as { items?: { query?: unknown; quantity?: unknown }[] };
+    const args = JSON.parse(rawArgs || "{}") as {
+      items?: { query?: unknown; quantity?: unknown }[];
+      budget?: unknown;
+      pay_now?: unknown;
+    };
+    budget = Math.max(0, Number(args.budget) || 0);
+    payNow = args.pay_now === true && ctx.store.payment_wallet !== "";
     requested = (args.items ?? []).slice(0, 10).map((i) => ({
       query: String(i.query ?? "").trim(),
       quantity: Math.min(99, Math.max(1, Math.round(Number(i.quantity) || 1))),
@@ -157,7 +183,7 @@ async function draftOrder(rawArgs: string, ctx: { supabase: SupabaseClient; stor
   requested = requested.filter((r) => r.query);
   if (!requested.length) return { result: { error: "No items" } };
 
-  const draft: OrderDraft = { storeId: ctx.store.id, storeName: ctx.store.name, items: [], notes: [] };
+  const draft: OrderDraft = { storeId: ctx.store.id, storeName: ctx.store.name, wallet: ctx.store.payment_wallet || null, payNow, items: [], notes: [] };
   for (const r of requested) {
     // Store isolation: the store id comes from the server, never from the model.
     const { matches, alternatives } = await lookupItem(ctx.supabase, ctx.store.id, r.query);
@@ -177,25 +203,45 @@ async function draftOrder(rawArgs: string, ctx: { supabase: SupabaseClient; stor
   }
 
   const total = draft.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  const overBudget = budget > 0 && total > budget ? Math.round((total - budget) * 100) / 100 : 0;
+  if (overBudget) draft.notes.push(`This is ${formatPeso(overBudget)} over your ${formatPeso(budget)} budget.`);
   return {
     result: {
       cardShown: draft.items.length > 0,
       items: draft.items.map((i) => ({ name: i.name, quantity: i.quantity, unit: i.unit, price: i.unitPrice })),
       total,
       notes: draft.notes,
-      reminder: "Not placed yet. The customer must tap Confirm order on the card. Payment is cash at the store on pickup.",
+      ...(budget ? { budget, overBudget } : {}),
+      reminder: "Not placed and not paid yet. The customer must tap Confirm order on the card.",
     },
     emit: draft.items.length ? encodeDraftMarker(draft) : undefined,
   };
 }
 
+/** Orders this device placed at this store. The ids are unguessable, and other stores' orders are dropped. */
+async function checkMyOrders(ctx: { supabase: SupabaseClient; store: Store; orderIds: string[] }) {
+  const results = await Promise.all(ctx.orderIds.map((id) => ctx.supabase.rpc("get_order", { p_order_id: id })));
+  const orders = results
+    .map((r) => r.data as Receipt | null)
+    .filter((r): r is Receipt => r !== null && r.store.id === ctx.store.id)
+    .map((r) => ({
+      code: r.code,
+      status: receiptStatusLabel(r),
+      paymentReceivedByStore: r.paymentStatus === "confirmed" || r.status === "completed",
+      total: r.total,
+      items: r.items.map((i) => `${i.quantity} x ${i.name}`),
+    }));
+  return orders.length ? { orders } : { orders: [], note: "No orders from this device at this store." };
+}
+
 async function runTool(
   name: string,
   rawArgs: string,
-  ctx: { supabase: SupabaseClient; store: Store },
+  ctx: { supabase: SupabaseClient; store: Store; orderIds: string[] },
 ): Promise<{ result: unknown; emit?: string }> {
   if (name === "getStoreInfo") return { result: storeInfo(ctx.store) };
   if (name === "draftOrder") return draftOrder(rawArgs, ctx);
+  if (name === "checkMyOrders") return { result: await checkMyOrders(ctx) };
   if (name === "searchInventory") {
     let query = "";
     try {
@@ -265,6 +311,7 @@ export async function* answerChat(
   supabase: SupabaseClient,
   store: Store,
   history: ChatTurn[],
+  orderIds: string[] = [],
 ): AsyncGenerator<string, "ai" | "fallback"> {
   const groq = getGroq();
   const lastUser = [...history].reverse().find((m) => m.role === "user")?.content ?? "";
@@ -288,7 +335,7 @@ export async function* answerChat(
           const call = next.value;
           if (!call || !call.name) return "ai";
 
-          const { result, emit } = await runTool(call.name, call.args, { supabase, store });
+          const { result, emit } = await runTool(call.name, call.args, { supabase, store, orderIds });
           // An order draft goes straight to the customer as a card marker, not through the model.
           if (emit) {
             emitted = true;
