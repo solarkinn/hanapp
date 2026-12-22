@@ -61,7 +61,7 @@ const Stores = () => {
         {STORES.map((s, i) => {
           const p = near ? k(t, [TAP.nearMe + 0.1 + i * 0.1, TAP.nearMe + 0.7 + i * 0.1], [0, 1]) : 1;
           return (
-            <div key={s.name} style={{ ...card, marginTop: 14, overflow: "hidden", transform: `translateY(${(1 - p) * 60}px)`, opacity: 0.2 + 0.8 * p }}>
+            <div key={s.name} style={{ ...card, marginTop: 14, overflow: "hidden", transform: `translateY(${(1 - p) * 36}px)`, opacity: 0.6 + 0.4 * p }}>
               <Img src={staticFile(s.photo)} style={{ width: "100%", height: 196, objectFit: "cover", objectPosition: s.focus, display: "block" }} />
               <div style={{ padding: "12px 16px 14px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600, fontSize: 16 }}>{s.name}{near && <span style={{ fontSize: 13, color: C.teal, fontWeight: 700 }}>{s.km}</span>}</div>
@@ -113,7 +113,7 @@ const StorePage = () => {
         <Row name="Soy Sauce 1L" price="₱52.00 / bottle" few />
         <Row name="Brown Sugar" price="₱78.00 / kg" />
       </div>
-      <Touch at={TAP.askPilo} x={104} y={524} />
+      <Touch at={TAP.askPilo} x={104} y={509} />
     </Screen>
   );
 };
@@ -283,7 +283,7 @@ const Pay = () => {
         <Btn at={TAP.paid} style={{ marginTop: 12 }}>{t >= TAP.paid ? "Sending…" : "I've paid, notify the store"}</Btn>
         <div style={{ textAlign: "center", fontSize: 12, color: C.muted, marginTop: 9 }}>The money goes straight to the store, not to Hanapp.</div>
       </div>
-      <Touch at={TAP.paid} x={205} y={553} />
+      <Touch at={TAP.paid} x={205} y={610} />
     </Screen>
   );
 };

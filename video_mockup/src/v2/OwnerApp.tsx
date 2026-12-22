@@ -29,7 +29,7 @@ const Dashboard = () => {
   const t = useT();
   const arrived = t >= ARRIVE;
   const confirmed = t >= 32.15;
-  const scroll = -300 * k(t, [29.0, 29.7], [0, 1]) + 300 * k(t, [32.9, 33.45], [0, 1]) - 560 * k(t, [34.2, 34.9], [0, 1]);
+  const scroll = -300 * k(t, [29.0, 29.7], [0, 1]) + 300 * k(t, [32.9, 33.45], [0, 1]) - 690 * k(t, [34.2, 34.9], [0, 1]);
   const sales = 4508 + 354 * k(t, [33.45, 34.1], [0, 1]);
   const drop = k(t, [ARRIVE, ARRIVE + 0.5], [0, 1], back);
   const pulse = arrived && !confirmed ? 0.5 + 0.5 * Math.sin((t - ARRIVE) * 6) : 0;
@@ -75,13 +75,17 @@ const Dashboard = () => {
         </div>
         <div style={{ ...card, position: "absolute", top: 1060, left: 0, right: 0, padding: 18, boxSizing: "border-box", boxShadow: `0 0 0 ${3 * k(t, [35.0, 35.3], [0, 1])}px ${C.sun}, ${SHADOW}` }}>
           <div style={{ ...head, fontSize: 19 }}>Restock forecast</div>
-          {[["Soy Sauce 1L", "6 bottles left · about 2 days at this week's pace"], ["Brown Sugar", "4 kg left · about 3 days at this week's pace"]].map(([name, note]) => (
+          {[["Soy Sauce 1L", "6 bottles left · about 2 days at this week's pace"], ["Vinegar 1L", "4 bottles left · about 3 days at this week's pace"]].map(([name, note]) => (
             <div key={name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 0 0" }}><span><b style={{ fontWeight: 600 }}>{name}</b><br /><span style={{ fontSize: 12, color: C.muted }}>{note}</span></span><Pill bg={C.amberSoft} fg={C.amber}>Few left</Pill></div>
           ))}
         </div>
+        <div style={{ ...card, position: "absolute", top: 1246, left: 0, right: 0, padding: 18, boxSizing: "border-box" }}>
+          <div style={{ ...head, fontSize: 19 }}>Top sellers today</div>
+          {[["Rice, Well-milled", "23 sold · ₱1,150.00"], ["Soy Sauce 1L", "11 sold · ₱572.00"], ["Brown Sugar", "7 sold · ₱546.00"]].map(([name, note], i) => <div key={name} style={{ display: "flex", gap: 10, paddingTop: 8 }}><b style={{ color: C.teal }}>{i + 1}</b><span style={{ flex: 1 }}>{name}</span><span style={{ color: "#57534e" }}>{note}</span></div>)}
+        </div>
       </div>
       <TabBar active="Dashboard" />
-      <Touch at={TAP.received} x={118} y={480} />
+      <Touch at={TAP.received} x={118} y={464} />
     </>
   );
 };
@@ -102,7 +106,7 @@ const Reports = () => {
             <div style={{ background: C.tealSoft, borderRadius: "6px 18px 18px 18px", padding: "10px 13px", flex: 1, fontSize: 15 }}>{SUMMARY.slice(0, Math.floor(k(t, [36.2, 37.3], [0, SUMMARY.length], linear)))}</div>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr 1fr", gap: 8, marginTop: 12, textAlign: "center" }}>
-            {[["Sales", "₱4,862"], ["Sales made", "32"], ["Items", "103"]].map(([l, v]) => <div key={l} style={{ background: C.paper, borderRadius: 14, padding: "9px 4px" }}><div style={{ fontSize: 11, color: C.muted }}>{l}</div><div style={{ ...num, fontSize: 18 }}>{v}</div></div>)}
+            {[["Sales", "₱4,862"], ["Transactions", "32"], ["Items", "103"]].map(([l, v]) => <div key={l} style={{ background: C.paper, borderRadius: 14, padding: "9px 4px" }}><div style={{ fontSize: 11, color: C.muted }}>{l}</div><div style={{ ...num, fontSize: 18 }}>{v}</div></div>)}
           </div>
           <Btn at={TAP.pdf} style={{ marginTop: 14 }}>Download PDF</Btn>
         </div>
@@ -112,7 +116,7 @@ const Reports = () => {
         </div>
       </div>
       <TabBar active="Reports" />
-      <Touch at={TAP.pdf} x={195} y={474} />
+      <Touch at={TAP.pdf} x={150} y={450} />
     </Screen>
   );
 };

@@ -128,13 +128,13 @@ const Outro = () => {
     <AbsoluteFill>
       <Bunting flags={portrait ? 17 : 30} width={width} delay={S.outro * 30 + 4} />
       <div style={{ position: "absolute", left: portrait ? 80 : 120, top: portrait ? 190 : 170 }}>
-        <div style={{ fontFamily: display, fontWeight: 900, fontSize: portrait ? 112 : 104, lineHeight: 1, letterSpacing: "-0.05em", color: C.teal }}><Reveal at={S.outro + 0.25}>hanapp&nbsp;</Reveal></div>
+        <div style={{ fontFamily: display, fontWeight: 900, fontSize: portrait ? 112 : 104, lineHeight: 1, letterSpacing: "-0.05em", color: C.teal }}><Reveal at={S.outro + 0.1}>hanapp&nbsp;</Reveal></div>
         <div style={{ fontFamily: display, fontWeight: 900, fontSize: portrait ? 124 : 128, lineHeight: 1.03, letterSpacing: "-0.035em", color: C.ink, marginTop: 20 }}>
           {words.map((w) => <Reveal key={w.text} at={w.at}>{w.text}</Reveal>)}
         </div>
         <div style={{ fontFamily: marker, fontSize: portrait ? 62 : 60, color: C.cardboardInk, marginTop: 26, rotate: "-2deg", opacity: k(t, [43.0, 43.3], [0, 1]) }}>Pabili po!</div>
       </div>
-      <div style={{ position: "absolute", left: portrait ? 60 : 1010, bottom: portrait ? 170 : 90, transform: `translateY(${k(t, [S.outro + 0.5, S.outro + 1.4], [900, 0], out)}px)`, zIndex: 5 }}><Pilo size={portrait ? 400 : 360} /></div>
+      <div style={{ position: "absolute", left: portrait ? 60 : 1010, bottom: portrait ? 170 : 90, transform: `translateY(${k(t, [S.outro + 0.1, S.outro + 1], [900, 0], out)}px)`, zIndex: 5 }}><Pilo size={portrait ? 400 : 360} /></div>
       <div style={{ position: "absolute", left: portrait ? 60 : 120, right: portrait ? 60 : 860, bottom: portrait ? 44 : 30, fontFamily: body, fontSize: portrait ? 19 : 17, lineHeight: 1.35, color: "rgba(59,36,18,.8)", textAlign: portrait ? "center" : "left", opacity: k(t, [S.outro + 0.6, S.outro + 1], [0, 1]) }}>
         Photos: Aerous, PaulGorduiz106 and Zirconaut via Wikimedia Commons (CC BY-SA 4.0, cropped). Stores shown are not affiliated with Hanapp. Music: “Carefree” by Kevin MacLeod, incompetech.com (CC BY 4.0).
       </div>
@@ -148,7 +148,7 @@ const PATHS: Record<"wide" | "tall", { customer: Path; owner: Path }> = {
     customer: {
       start: { x: 1380, y: 1750, s: 1.05, rx: 24, ry: -48, rz: 14 },
       moves: [
-        { at: S.intro + 0.05, d: 1.3, to: { x: 1400, y: 560, s: 1.06, rx: 8, ry: -22, rz: 5 } },
+        { at: S.intro - 0.25, d: 1.05, to: { x: 1400, y: 560, s: 1.06, rx: 8, ry: -22, rz: 5 } },
         { at: S.find - 0.1, d: 1.2, to: { x: 1400, y: 545, s: 1.12, rx: 3, ry: -13, rz: 1 } },
         { at: 10.7, d: 1.3, to: { s: 1.2, y: 580, ry: 9, rz: -1 } },
         { at: S.ask, d: 1.3, to: { s: 1.13, y: 542, ry: -12, rz: 1 } },
@@ -156,8 +156,8 @@ const PATHS: Record<"wide" | "tall", { customer: Path; owner: Path }> = {
         { at: S.pay, d: 1.2, to: { x: 1330, y: 660, s: 1.42, rx: 2, ry: -9, rz: 1 } },
         { at: S.confirm - 0.05, d: 1.2, to: { x: 985, y: 550, s: 1.02, rx: 3, ry: 15, rz: -1 } },
         { at: S.owner - 0.1, d: 1.1, to: { x: 700, y: 1700, ry: 40, rz: -12 } },
-        { at: S.outro + 0.1, d: 0.01, to: { x: 1560, y: 1800, s: 1, ry: -40, rz: 16 } },
-        { at: S.outro + 0.15, d: 1.3, to: { x: 1570, y: 565, s: 1.02, rx: 5, ry: -20, rz: 6 } },
+        { at: S.outro - 0.2, d: 0.01, to: { x: 1560, y: 1800, s: 1, ry: -40, rz: 16 } },
+        { at: S.outro - 0.05, d: 1.05, to: { x: 1570, y: 565, s: 1.02, rx: 5, ry: -20, rz: 6 } },
       ],
     },
     owner: {
@@ -174,7 +174,7 @@ const PATHS: Record<"wide" | "tall", { customer: Path; owner: Path }> = {
     customer: {
       start: { x: 540, y: 2700, s: 1.2, rx: 24, ry: -40, rz: 12 },
       moves: [
-        { at: S.intro + 0.05, d: 1.3, to: { y: 1330, s: 1.28, rx: 8, ry: -20, rz: 5 } },
+        { at: S.intro - 0.25, d: 1.05, to: { y: 1330, s: 1.28, rx: 8, ry: -20, rz: 5 } },
         { at: S.find - 0.1, d: 1.2, to: { y: 1255, s: 1.38, rx: 3, ry: -11, rz: 1 } },
         { at: 10.7, d: 1.3, to: { ry: 8, rz: -1, s: 1.42 } },
         { at: S.ask, d: 1.3, to: { ry: -10, rz: 1, s: 1.38 } },
@@ -182,8 +182,8 @@ const PATHS: Record<"wide" | "tall", { customer: Path; owner: Path }> = {
         { at: S.pay, d: 1.2, to: { x: 500, y: 1330, s: 1.52, ry: -8, rz: 1 } },
         { at: S.confirm - 0.05, d: 1.2, to: { x: 286, y: 1290, s: 1.08, ry: 12, rz: -1 } },
         { at: S.owner - 0.1, d: 1.1, to: { x: -500, ry: 50, rz: -10 } },
-        { at: S.outro + 0.1, d: 0.01, to: { x: 760, y: 2700, s: 1.06, ry: -36, rz: 14 } },
-        { at: S.outro + 0.15, d: 1.3, to: { x: 780, y: 1345, s: 0.96, rx: 5, ry: -16, rz: 6 } },
+        { at: S.outro - 0.2, d: 0.01, to: { x: 760, y: 2700, s: 1.06, ry: -36, rz: 14 } },
+        { at: S.outro - 0.05, d: 1.05, to: { x: 780, y: 1345, s: 0.96, rx: 5, ry: -16, rz: 6 } },
       ],
     },
     owner: {
@@ -218,7 +218,7 @@ const Phones = () => {
           <OwnerApp />
         </Phone3D>
       )}
-      {t > S.intro - 0.1 && (
+      {t > S.intro - 0.3 && (
         <Phone3D
           time="10:05" pose={poseAt(t, path.customer.start, path.customer.moves)}
           lift={
