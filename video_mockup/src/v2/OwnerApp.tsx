@@ -33,6 +33,7 @@ const Dashboard = () => {
   const sales = 4508 + 354 * k(t, [33.45, 34.1], [0, 1]);
   const drop = k(t, [ARRIVE, ARRIVE + 0.5], [0, 1], back);
   const pulse = arrived && !confirmed ? 0.5 + 0.5 * Math.sin((t - ARRIVE) * 6) : 0;
+  const done = t >= 33.1;
   const insight = !arrived ? "Rice is your top seller today, 18 kilos so far." : t < 33 ? "Ana Reyes says they paid. Check your wallet, then confirm the payment." : "Soy Sauce 1L runs out in about 2 days. Restock soon.";
   return (
     <>
@@ -47,13 +48,13 @@ const Dashboard = () => {
         </div>
         <div style={{ position: "absolute", top: 346, left: 0, right: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           <Kpi label="Sales today" value={peso(Math.round(sales))} note="▲ 18% vs yesterday" />
-          <Kpi label="Transactions" value={t < 33.8 ? "31" : "32"} note="96 items sold" />
-          <Kpi label="Waiting for pickup" value={arrived && t < 33.8 ? "1" : "0"} note={arrived && t < 33.8 ? "₱354.00" : "All caught up"} warn={arrived && t < 33.8} />
+          <Kpi label="Transactions" value={done ? "32" : "31"} note={done ? "103 items sold" : "96 items sold"} />
+          <Kpi label="Waiting for pickup" value={arrived && !done ? "1" : "0"} note={arrived && !done ? "₱354.00" : "All caught up"} warn={arrived && !done} />
           <Kpi label="Restock soon" value="2" note="See forecast below" warn />
         </div>
         <div style={{ ...card, position: "absolute", top: 552, left: 0, right: 0, height: 262, padding: 18, boxSizing: "border-box" }}>
-          <div style={{ ...head, fontSize: 19 }}>Orders to prepare {arrived && <Pill bg={C.amberSoft} fg={C.amber} style={{ marginLeft: 6, verticalAlign: "middle" }}>1</Pill>}</div>
-          {!arrived ? <div style={{ color: "#57534e", marginTop: 8 }}>No orders waiting. When a customer confirms a “pabili” in the chat, it shows up here on its own.</div> : (
+          <div style={{ ...head, fontSize: 19 }}>Orders to prepare {arrived && !done && <Pill bg={C.amberSoft} fg={C.amber} style={{ marginLeft: 6, verticalAlign: "middle" }}>1</Pill>}</div>
+          {!arrived || done ? <div style={{ color: "#57534e", marginTop: 8 }}>No orders waiting. When a customer confirms a “pabili” in the chat, it shows up here on its own.</div> : (
             <div style={{ transform: `translateY(${(1 - drop) * -34}px) scale(${0.95 + 0.05 * drop})`, opacity: k(t, [ARRIVE, ARRIVE + 0.2], [0, 1]), marginTop: 9 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><span style={{ display: "flex", gap: 7, alignItems: "center", fontWeight: 600, fontSize: 15 }}>{CODE}{confirmed ? <Pill style={{ background: C.teal, color: "white", transform: `scale(${k(t, [32.15, 32.5], [0.4, 1], back)})` }}><Icon name="check" size={12} width={3} />Paid</Pill> : <Pill bg={C.amberSoft} fg={C.amber}>Check payment</Pill>}</span><span style={{ ...num, fontSize: 18 }}>₱354.00</span></div>
               <div style={{ color: "#57534e", marginTop: 3 }}>Ana Reyes · <b style={{ color: C.teal, fontWeight: 600 }}>0917 123 4567</b></div>
@@ -68,7 +69,7 @@ const Dashboard = () => {
         <div style={{ ...card, position: "absolute", top: 830, left: 0, right: 0, height: 214, padding: 18, boxSizing: "border-box" }}>
           <div style={{ ...head, fontSize: 19 }}>Sales today by hour</div>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 7, height: 116, marginTop: 14, borderBottom: `1.5px solid ${C.line}` }}>
-            {HOURS.map((h, i) => <div key={i} style={{ flex: 1, height: `${h * k(t, [34.4 + i * 0.04, 34.95 + i * 0.04], [0.04, 1])}%`, borderRadius: "7px 7px 2px 2px", background: C.teal, opacity: i === HOURS.length - 1 ? 1 : 0.55 }} />)}
+            {HOURS.map((h, i) => <div key={i} style={{ flex: 1, height: `${h * (t < 33.6 ? 1 : k(t, [34.4 + i * 0.04, 34.95 + i * 0.04], [0.04, 1]))}%`, borderRadius: "7px 7px 2px 2px", background: C.teal, opacity: i === HOURS.length - 1 ? 1 : 0.55 }} />)}
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: C.muted, marginTop: 5 }}><span>8 AM</span><span>11 AM</span><span>2 PM</span><span>5 PM</span></div>
         </div>
@@ -104,6 +105,10 @@ const Reports = () => {
             {[["Sales", "₱4,862"], ["Sales made", "32"], ["Items", "103"]].map(([l, v]) => <div key={l} style={{ background: C.paper, borderRadius: 14, padding: "9px 4px" }}><div style={{ fontSize: 11, color: C.muted }}>{l}</div><div style={{ ...num, fontSize: 18 }}>{v}</div></div>)}
           </div>
           <Btn at={TAP.pdf} style={{ marginTop: 14 }}>Download PDF</Btn>
+        </div>
+        <div style={{ ...card, padding: 18, marginTop: 14 }}>
+          <div style={{ ...head, fontSize: 19 }}>Past reports</div>
+          {[["2026-12-21", "₱4,120.00 · 27 sales"], ["2026-12-20", "₱5,310.00 · 35 sales"]].map(([d, n]) => <div key={d} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 9 }}><span><b style={{ fontWeight: 600 }}>{d}</b><br /><span style={{ fontSize: 12, color: C.muted }}>{n}</span></span><span style={{ color: C.teal, fontWeight: 700, fontSize: 13 }}>PDF ↓</span></div>)}
         </div>
       </div>
       <TabBar active="Reports" />

@@ -45,13 +45,13 @@ const Hook = () => {
   const size = portrait ? 104 : 118;
   return (
     <AbsoluteFill style={{ background: C.deep, overflow: "hidden" }}>
-      <Img src={staticFile("photos/store-cat.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "53% 40%", transform: `translate(${shake}px, ${shake * 0.6}px) scale(${1.04 + k(t, [0, 3.6], [0, 0.12], (n) => n)})` }} />
+      <Img src={staticFile("photos/store-cat.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "53% 40%", transformOrigin: portrait ? "50% 40%" : "50% 30%", transform: `translate(${(portrait ? 0 : 330) + shake}px, ${(portrait ? 170 : 0) + shake * 0.6}px) scale(${(portrait ? 1.22 : 1.36) + k(t, [0, 3.6], [0, 0.1], (n) => n)})` }} />
       <AbsoluteFill style={{ background: portrait ? "linear-gradient(rgba(6,35,32,.88), rgba(6,35,32,.1) 45%, rgba(6,35,32,.35))" : "linear-gradient(90deg, rgba(6,35,32,.9), rgba(6,35,32,.45) 45%, rgba(6,35,32,.05) 70%)" }} />
-      <div style={{ position: "absolute", left: portrait ? 80 : 120, top: portrait ? 270 : 330, fontFamily: display, fontWeight: 900, fontSize: size, lineHeight: 1.02, letterSpacing: "-0.03em", color: "white" }}>
+      <div style={{ position: "absolute", left: portrait ? 80 : 120, top: portrait ? 200 : 330, fontFamily: display, fontWeight: 900, fontSize: size, lineHeight: 1.02, letterSpacing: "-0.03em", color: "white" }}>
         {["You walk all", "the way there…"].map((line, i) => <Reveal key={line} at={0.35 + i * 0.35}>{line}</Reveal>)}
       </div>
       {t > hit - 0.14 && (
-        <div style={{ position: "absolute", left: portrait ? 120 : 1010, top: portrait ? 1180 : 610, transform: `scale(${k(t, [hit - 0.14, hit], [2.4, 1], (n) => n * n)})`, opacity: k(t, [hit - 0.14, hit - 0.05], [0, 1]) }}>
+        <div style={{ position: "absolute", left: portrait ? 130 : 1060, top: portrait ? 1330 : 700, transform: `scale(${k(t, [hit - 0.14, hit], [2.4, 1], (n) => n * n)})`, opacity: k(t, [hit - 0.14, hit - 0.05], [0, 1]) }}>
           <CardboardSign tilt={-6} size={portrait ? 150 : 140}>Sold out!</CardboardSign>
         </div>
       )}
@@ -74,22 +74,22 @@ const CAPTIONS: Caption[] = [
   { at: S.find + 0.3, to: S.ask, lines: ["See who's open", "near you."], chips: [{ at: 9.45, text: "Near me" }, { at: 10.6, text: "Real store photos" }, { at: 11.5, text: "Directions" }] },
   { at: S.ask + 0.25, to: S.order, lines: ["Ask Pilo", "what's in stock."], chips: [{ at: 13.6, text: "English" }, { at: 14.26, text: "Filipino" }, { at: 15.24, text: "Taglish" }, { at: 17.8, text: "Live stock, even with typos" }] },
   { at: S.order + 0.35, to: S.pay, lines: ["Order right", "in the chat."], chips: [{ at: 21.6, text: "Items set aside" }, { at: 22.55, text: "Held for 24 hours" }] },
-  { at: S.pay + 0.25, to: S.confirm, lines: ["Pay ahead,", "or cash at pickup."], chips: [{ at: 25.3, text: "Use your own wallet" }, { at: 26.2, text: "Straight to the store" }], dark: true, size: [86, 104] },
-  { at: S.confirm + 0.3, to: S.owner, lines: ["One tap.", "Both phones", "know it's paid."], chips: [{ at: 29.6, text: "Owner checks first" }, { at: 32.1, text: "Receipt updates itself" }], dark: true, size: [82, 100] },
-  { at: S.owner + 0.3, to: S.outro, lines: ["Know your sales.", "Restock in time."], chips: [{ at: 33.75, text: "Live dashboard" }, { at: 34.6, text: "Restock warnings" }, { at: 36.6, text: "AI daily report" }, { at: 37.2, text: "Excel import" }] },
+  { at: S.pay + 0.25, to: S.confirm, lines: ["Pay ahead,", "or cash at pickup."], chips: [{ at: 25.3, text: "Use your own wallet" }, { at: 26.2, text: "Straight to the store" }], dark: true, size: [98, 104] },
+  { at: S.confirm + 0.3, to: S.owner, lines: ["One tap.", "Both phones", "know it's paid."], chips: [{ at: 29.6, text: "Owner checks first" }, { at: 32.1, text: "Receipt updates itself" }], dark: true, size: [94, 104] },
+  { at: S.owner + 0.3, to: S.outro, lines: ["Know your sales.", "Restock in time."], chips: [{ at: 33.75, text: "Live dashboard" }, { at: 34.6, text: "Restock warnings" }, { at: 36.6, text: "AI daily report" }, { at: 37.0, text: "Excel import" }] },
 ];
 const CaptionBlock = ({ c }: { c: Caption }) => {
   const t = useT();
   const portrait = usePortrait();
   if (t < c.at || t > c.to + 0.3) return null;
   const leave = k(t, [c.to - 0.1, c.to + 0.22], [0, 1], (n) => n * n);
-  const size = c.size ? c.size[portrait ? 1 : 0] : portrait ? 116 : 98;
+  const size = c.size ? c.size[portrait ? 1 : 0] : portrait ? 116 : 110;
   return (
-    <div style={{ position: "absolute", left: portrait ? 70 : 110, width: portrait ? 940 : 820, ...(portrait ? { top: 200 } : { top: 0, bottom: 0, display: "flex", flexDirection: "column", justifyContent: "center" }), opacity: 1 - leave, transform: `translateY(${-40 * leave}px)`, color: c.dark ? "white" : C.ink }}>
+    <div style={{ position: "absolute", left: portrait ? 70 : 110, width: portrait ? 940 : 900, ...(portrait ? { top: 200 } : { top: 0, bottom: 0, display: "flex", flexDirection: "column", justifyContent: "center" }), opacity: 1 - leave, transform: `translateY(${-40 * leave}px)`, color: c.dark ? "white" : C.ink }}>
       <div style={{ fontFamily: display, fontWeight: 900, fontSize: size, lineHeight: 1, letterSpacing: "-0.035em" }}>
         {c.lines.map((l, i) => <Reveal key={l} at={c.at + i * 0.12}>{l}</Reveal>)}
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: portrait ? 30 : 38, maxWidth: portrait ? 940 : c.at > S.confirm && c.at < S.owner ? 560 : 720 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: portrait ? 30 : 38, maxWidth: portrait ? 940 : c.at > S.confirm && c.at < S.owner ? 600 : 860 }}>
         {c.chips.map((chip) => (
           <span key={chip.text} style={{ display: "flex", alignItems: "center", gap: 12, height: 66, padding: "0 28px 0 20px", borderRadius: 66, fontFamily: body, fontWeight: 600, fontSize: 32, whiteSpace: "nowrap", background: c.dark ? "rgba(255,255,255,.14)" : "white", opacity: k(t, [chip.at, chip.at + 0.2], [0, 1]), transform: `translateY(${k(t, [chip.at, chip.at + 0.45], [26, 0], back)}px)` }}>
             <span style={{ width: 34, height: 34, borderRadius: 34, background: c.dark ? C.sun : C.teal, display: "grid", placeItems: "center" }}><Icon name="check" size={21} color={c.dark ? C.cardboardInk : "white"} width={3.4} /></span>
@@ -135,7 +135,7 @@ const Outro = () => {
         <div style={{ fontFamily: marker, fontSize: portrait ? 62 : 60, color: C.cardboardInk, marginTop: 26, rotate: "-2deg", opacity: k(t, [43.0, 43.3], [0, 1]) }}>Pabili po!</div>
       </div>
       <div style={{ position: "absolute", left: portrait ? 60 : 1010, bottom: portrait ? 170 : 90, transform: `translateY(${k(t, [S.outro + 0.5, S.outro + 1.4], [900, 0], out)}px)`, zIndex: 5 }}><Pilo size={portrait ? 400 : 360} /></div>
-      <div style={{ position: "absolute", left: portrait ? 60 : 120, right: portrait ? 60 : 120, bottom: portrait ? 60 : 24, fontFamily: body, fontSize: portrait ? 19 : 17, lineHeight: 1.35, color: "rgba(59,36,18,.8)", textAlign: portrait ? "center" : "left", opacity: k(t, [S.outro + 0.6, S.outro + 1], [0, 1]) }}>
+      <div style={{ position: "absolute", left: portrait ? 60 : 120, right: portrait ? 60 : 860, bottom: portrait ? 44 : 30, fontFamily: body, fontSize: portrait ? 19 : 17, lineHeight: 1.35, color: "rgba(59,36,18,.8)", textAlign: portrait ? "center" : "left", opacity: k(t, [S.outro + 0.6, S.outro + 1], [0, 1]) }}>
         Photos: Aerous, PaulGorduiz106 and Zirconaut via Wikimedia Commons (CC BY-SA 4.0, cropped). Stores shown are not affiliated with Hanapp. Music: “Carefree” by Kevin MacLeod, incompetech.com (CC BY 4.0).
       </div>
     </AbsoluteFill>
@@ -157,7 +157,7 @@ const PATHS: Record<"wide" | "tall", { customer: Path; owner: Path }> = {
         { at: S.confirm - 0.05, d: 1.2, to: { x: 985, y: 550, s: 1.02, rx: 3, ry: 15, rz: -1 } },
         { at: S.owner - 0.1, d: 1.1, to: { x: 700, y: 1700, ry: 40, rz: -12 } },
         { at: S.outro + 0.1, d: 0.01, to: { x: 1560, y: 1800, s: 1, ry: -40, rz: 16 } },
-        { at: S.outro + 0.15, d: 1.3, to: { x: 1570, y: 590, s: 1.02, rx: 5, ry: -20, rz: 6 } },
+        { at: S.outro + 0.15, d: 1.3, to: { x: 1570, y: 565, s: 1.02, rx: 5, ry: -20, rz: 6 } },
       ],
     },
     owner: {
@@ -183,7 +183,7 @@ const PATHS: Record<"wide" | "tall", { customer: Path; owner: Path }> = {
         { at: S.confirm - 0.05, d: 1.2, to: { x: 286, y: 1290, s: 1.08, ry: 12, rz: -1 } },
         { at: S.owner - 0.1, d: 1.1, to: { x: -500, ry: 50, rz: -10 } },
         { at: S.outro + 0.1, d: 0.01, to: { x: 760, y: 2700, s: 1.06, ry: -36, rz: 14 } },
-        { at: S.outro + 0.15, d: 1.3, to: { x: 750, y: 1400, rx: 5, ry: -16, rz: 6 } },
+        { at: S.outro + 0.15, d: 1.3, to: { x: 780, y: 1345, s: 0.96, rx: 5, ry: -16, rz: 6 } },
       ],
     },
     owner: {

@@ -11,7 +11,7 @@ export const CODE = "HN-4K7P2Q";
 export const REF = "9027 418 365";
 
 export const TopBar = ({ icons }: { icons: React.ComponentProps<typeof Icon>["name"][] }) => (
-  <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 106, paddingTop: 50, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "50px 14px 0 14px", background: "linear-gradient(rgba(246,248,248,1) 75%, rgba(246,248,248,0))", zIndex: 20 }}>
+  <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 106, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "50px 14px 0 20px", background: "linear-gradient(rgba(246,248,248,1) 92%, rgba(246,248,248,0))", zIndex: 20 }}>
     <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
       <Pilo size={32} head bob={false} />
       <span style={{ ...num, fontSize: 21, color: C.teal, letterSpacing: "-0.03em" }}>hanapp</span>
@@ -26,8 +26,8 @@ const Splash = () => {
   const t = useT();
   return (
     <div style={{ position: "absolute", inset: 0, background: C.paper, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18 }}>
-      <div style={{ transform: `translateY(${k(t, [3.9, 4.6], [160, 0], back)}px)`, opacity: k(t, [3.9, 4.1], [0, 1]) }}><Pilo size={190} /></div>
-      <div style={{ ...head, fontSize: 28 }}>Magandang araw!</div>
+      <div style={{ ...card, padding: "12px 22px", ...head, fontSize: 25, position: "relative", transform: `scale(${k(t, [4.9, 5.4], [0, 1], back)})`, transformOrigin: "50% 130%" }}>Magandang araw!<div style={{ position: "absolute", left: "50%", bottom: -7, width: 16, height: 16, background: "white", borderRadius: 3, transform: "translateX(-50%) rotate(45deg)" }} /></div>
+      <div style={{ transform: `translateY(${k(t, [3.9, 4.6], [260, 0], back)}px)`, opacity: k(t, [3.9, 4.1], [0, 1]) }}><Pilo size={270} /></div>
       <div style={{ width: 150, height: 8, borderRadius: 8, background: C.tealSoft, overflow: "hidden" }}><div style={{ height: "100%", borderRadius: 8, background: C.teal, width: `${k(t, [4.4, 7.7], [4, 100], linear)}%` }} /></div>
     </div>
   );
@@ -39,7 +39,7 @@ const STORES = [
 ];
 
 const Chip = ({ icon, children, on = 0 }: { icon: React.ComponentProps<typeof Icon>["name"]; children: React.ReactNode; on?: number }) => (
-  <span style={{ height: 40, padding: "0 15px", borderRadius: 999, display: "flex", alignItems: "center", gap: 7, fontSize: 14, fontWeight: 600, boxShadow: SHADOW, background: on ? C.teal : "white", color: on ? "white" : C.ink }}>
+  <span style={{ height: 40, padding: "0 13px", whiteSpace: "nowrap", borderRadius: 999, display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 600, boxShadow: SHADOW, background: on ? C.teal : "white", color: on ? "white" : C.ink }}>
     <Icon name={icon} size={16} color={on ? "white" : C.teal} />{children}
   </span>
 );
@@ -99,8 +99,8 @@ const StorePage = () => {
         <div style={{ color: C.muted, fontSize: 13, marginTop: 2 }}>Grocery &amp; Food · 8 Mabini St., Manila</div>
         <div style={{ display: "flex", gap: 6, marginTop: 10 }}><Pill><Dot />Open until 9:00 PM</Pill><Pill bg={C.well} fg="#44403c"><Icon name="wallet" size={13} />Cash or QR Ph</Pill></div>
         <div style={{ position: "relative", height: 88, borderRadius: 18, overflow: "hidden", marginTop: 14, background: "#e4ece6" }}>
-          <svg width="100%" height="88" viewBox="0 0 326 88" fill="none" stroke="white" strokeWidth={9}><path d="M-5 60 L340 26 M70 -5 L98 95 M210 -5 L236 95" /><path d="M20 100 L20 66 L216 46" stroke={C.teal} strokeWidth={5} strokeDasharray="400" strokeDashoffset={k(t, [11.2, 12.2], [400, 0])} /></svg>
-          <div style={{ position: "absolute", left: 204, top: 12, transform: `scale(${k(t, [11.9, 12.25], [0, 1], back)})`, transformOrigin: "50% 100%" }}><Icon name="pin" size={32} color="white" fill={C.teal} /></div>
+          <svg width="100%" height="88" viewBox="0 0 326 88" fill="none" stroke="white" strokeWidth={9}><path d="M-5 60 L340 26 M70 -5 L98 95 M210 -5 L236 95" /><path d="M20 100 L20 66 L216 46" stroke={C.teal} strokeWidth={5} strokeDasharray="400" strokeDashoffset={k(t, [11.0, 11.7], [400, 0])} /></svg>
+          <div style={{ position: "absolute", left: 204, top: 12, transform: `scale(${k(t, [11.45, 11.8], [0, 1], back)})`, transformOrigin: "50% 100%" }}><Icon name="pin" size={32} color="white" fill={C.teal} /></div>
         </div>
         <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
           <Btn at={TAP.askPilo} style={{ flex: 1 }}><Icon name="chat" size={18} />Ask Pilo</Btn>
@@ -184,7 +184,7 @@ const Receipt = ({ width, status, children }: { width: number | string; status: 
   <div style={{ background: "white", width, boxSizing: "border-box", padding: "18px 18px 28px", borderRadius: "22px 22px 0 0", boxShadow: SHADOW, WebkitMask: "conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%", mask: "conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%" }}>
     <div style={{ ...head, fontSize: 18 }}>{STORE}</div>
     <div style={{ marginTop: 6 }}>{status}</div>
-    <div style={{ textAlign: "center", marginTop: 12 }}><div style={{ fontSize: 12, color: C.muted }}>Order code</div><div style={{ ...num, fontSize: 32, letterSpacing: "0.05em", lineHeight: 1.1 }}>{CODE}</div></div>
+    <div style={{ textAlign: "center", marginTop: 12 }}><div style={{ fontSize: 12, color: C.muted }}>Order code</div><div style={{ ...num, fontSize: 32, letterSpacing: "0.05em", lineHeight: 1.1 }}>{CODE}</div><div style={{ fontSize: 12, color: C.muted }}>Tue, Dec 22, 10:05 AM</div></div>
     <div style={{ borderTop: "1.5px dashed #d6d3d1", borderBottom: "1.5px dashed #d6d3d1", margin: "12px 0", padding: "9px 0" }}>
       {LINES.map((l) => <div key={l.name} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}><span>{l.n} × {l.name}</span><b style={{ fontWeight: 600 }}>{l.total}</b></div>)}
     </div>
@@ -302,7 +302,9 @@ const PaidOrder = () => {
             <Icon name={paid ? "check" : "store"} size={22} color={paid ? C.sun : C.teal} width={paid ? 3 : 2} />
             {paid ? "The store received your payment. Show this code at the counter to pick up." : "Payment sent. Wait for the store to confirm it before you go."}
           </div>
+          <div style={{ textAlign: "center", fontSize: 12, color: C.muted, marginTop: 12 }}>For Ana Reyes · •••••••4567</div>
         </Receipt>
+        {paid && <Btn style={{ marginTop: 16, background: "white", color: C.ink, boxShadow: SHADOW }}>Print or save as PDF</Btn>}
         {!paid && (
           <div style={{ ...card, marginTop: 14, padding: 16, display: "flex", gap: 11 }}>
             <Icon name="clock" size={22} color="#b45309" />
