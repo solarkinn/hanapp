@@ -79,7 +79,7 @@ const Dashboard = () => {
             <div key={name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 0 0" }}><span><b style={{ fontWeight: 600 }}>{name}</b><br /><span style={{ fontSize: 12, color: C.muted }}>{note}</span></span><Pill bg={C.amberSoft} fg={C.amber}>Few left</Pill></div>
           ))}
         </div>
-        <div style={{ ...card, position: "absolute", top: 1246, left: 0, right: 0, padding: 18, boxSizing: "border-box" }}>
+        <div style={{ ...card, position: "absolute", top: 1276, left: 0, right: 0, padding: 18, boxSizing: "border-box" }}>
           <div style={{ ...head, fontSize: 19 }}>Top sellers today</div>
           {[["Rice, Well-milled", "23 sold · ₱1,150.00"], ["Soy Sauce 1L", "11 sold · ₱572.00"], ["Brown Sugar", "7 sold · ₱546.00"]].map(([name, note], i) => <div key={name} style={{ display: "flex", gap: 10, paddingTop: 8 }}><b style={{ color: C.teal }}>{i + 1}</b><span style={{ flex: 1 }}>{name}</span><span style={{ color: "#57534e" }}>{note}</span></div>)}
         </div>

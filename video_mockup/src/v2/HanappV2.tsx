@@ -205,7 +205,7 @@ const Phones = () => {
     <AbsoluteFill style={{ perspective: 2600 }}>
       {t > S.confirm - 0.1 && t < S.outro + 1 && (
         <Phone3D
-          phase={2} time="10:06" pose={poseAt(t, path.owner.start, path.owner.moves)}
+          phase={2} time="5:06" pose={poseAt(t, path.owner.start, path.owner.moves)}
           lift={
             <Lift at={36.6} until={S.outro - 0.1} x={296} y={430} width={196} tilt={5}>
               <div style={{ fontSize: 12, fontWeight: 700, color: C.red }}>PDF</div>
@@ -220,7 +220,7 @@ const Phones = () => {
       )}
       {t > S.intro - 0.3 && (
         <Phone3D
-          time="10:05" pose={poseAt(t, path.customer.start, path.customer.moves)}
+          time="5:05" pose={poseAt(t, path.customer.start, path.customer.moves)}
           lift={
             <>
               <Lift at={22.5} until={S.pay - 0.1} x={270} y={120} width={206} tilt={4}>

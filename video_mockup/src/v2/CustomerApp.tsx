@@ -184,7 +184,7 @@ const Receipt = ({ width, status, children }: { width: number | string; status: 
   <div style={{ background: "white", width, boxSizing: "border-box", padding: "18px 18px 28px", borderRadius: "22px 22px 0 0", boxShadow: SHADOW, WebkitMask: "conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%", mask: "conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%" }}>
     <div style={{ ...head, fontSize: 18 }}>{STORE}</div>
     <div style={{ marginTop: 6 }}>{status}</div>
-    <div style={{ textAlign: "center", marginTop: 12 }}><div style={{ fontSize: 12, color: C.muted }}>Order code</div><div style={{ ...num, fontSize: 32, letterSpacing: "0.05em", lineHeight: 1.1 }}>{CODE}</div><div style={{ fontSize: 12, color: C.muted }}>Tue, Dec 22, 10:05 AM</div></div>
+    <div style={{ textAlign: "center", marginTop: 12 }}><div style={{ fontSize: 12, color: C.muted }}>Order code</div><div style={{ ...num, fontSize: 32, letterSpacing: "0.05em", lineHeight: 1.1 }}>{CODE}</div><div style={{ fontSize: 12, color: C.muted }}>Tue, Dec 22, 5:05 PM</div></div>
     <div style={{ borderTop: "1.5px dashed #d6d3d1", borderBottom: "1.5px dashed #d6d3d1", margin: "12px 0", padding: "9px 0" }}>
       {LINES.map((l) => <div key={l.name} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0" }}><span>{l.n} × {l.name}</span><b style={{ fontWeight: 600 }}>{l.total}</b></div>)}
     </div>
