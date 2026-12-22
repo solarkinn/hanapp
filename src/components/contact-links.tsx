@@ -16,10 +16,10 @@ export function ContactLinks({ contact, compact = false }: { contact: StoreConta
   return (
     <ul className={compact ? "space-y-1" : "flex flex-wrap gap-2"}>
       {items.map((i) => (
-        <li key={i.href}>
+        <li key={i.href} className="max-w-full">
           <a
             href={i.href}
-            className={compact ? "block rounded-lg px-3 py-2 text-sm hover:bg-brand-50" : "btn-secondary"}
+            className={compact ? "block rounded-lg px-3 py-2 text-sm wrap-anywhere hover:bg-brand-50" : "btn-secondary max-w-full wrap-anywhere"}
             target={i.href.startsWith("http") ? "_blank" : undefined}
             rel="noreferrer"
           >

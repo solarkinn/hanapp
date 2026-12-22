@@ -21,20 +21,20 @@ async function Sales({ searchParams }: { searchParams: PageProps<"/dashboard/sal
   const total = sales.reduce((s, x) => s + Number(x.total), 0);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <section className="card h-fit p-5">
         <h2 className="mb-3 font-semibold">Record a sale</h2>
         <RecordSaleForm products={options} />
       </section>
       <section className="card p-5">
         <form className="mb-4 flex flex-wrap items-end gap-2">
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <label className="label" htmlFor="date">Date</label>
             <input id="date" name="date" type="date" className="input" defaultValue={date} max={today} />
           </div>
           <button className="btn-secondary">Show</button>
         </form>
-        <div className="mb-3 flex items-baseline justify-between">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 className="font-semibold">{formatDateLong(date)}</h2>
           <p className="text-sm text-stone-600">{sales.length} sale(s) · <span className="font-semibold text-ink">{formatPeso(total)}</span></p>
         </div>

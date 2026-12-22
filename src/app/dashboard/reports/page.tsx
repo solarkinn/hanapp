@@ -27,7 +27,7 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/dashboard/r
   const latest = reports[0];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <section className="card h-fit p-5">
         <h2 className="font-semibold">Generate a report</h2>
         <p className="mt-1 mb-4 text-sm text-stone-600">

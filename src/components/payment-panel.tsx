@@ -17,7 +17,8 @@ function CopyRow({ label, value, copy = value }: { label: string; value: string;
     <div className="flex items-center justify-between gap-3 py-2">
       <div className="min-w-0">
         <p className="text-xs text-muted">{label}</p>
-        <p className="truncate font-semibold">{value}</p>
+        {/* Never shortened: customers compare these before sending money. */}
+        <p className="font-semibold wrap-anywhere">{value}</p>
       </div>
       <button
         type="button"

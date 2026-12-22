@@ -21,10 +21,10 @@ export function OwnerPreview() {
     <div className="flex flex-col gap-3">
       <div className="rounded-[26px] bg-white p-4 text-ink">
         <p className="text-xs font-semibold text-muted">Your products</p>
-        <div className="mt-2 flex items-center gap-3">
-          <div className="min-w-0 flex-1">
+        <div className="mt-2 flex flex-wrap items-center justify-end gap-3">
+          <div className="min-w-24 flex-1">
             <p className="font-semibold">Teflon Tape</p>
-            <p className="mt-1 flex items-center gap-2 text-sm text-muted">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
               ₱15 / roll <StockBadge status={status} />
             </p>
           </div>

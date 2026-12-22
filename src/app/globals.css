@@ -59,7 +59,8 @@
 
 @layer base {
   body {
-    @apply bg-paper text-ink antialiased;
+    /* Long links and names wrap instead of pushing the page wider than the screen. */
+    @apply bg-paper text-ink antialiased wrap-break-word;
   }
   h1,
   h2,

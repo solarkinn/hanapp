@@ -190,7 +190,7 @@ export function Chat({
           rows={1}
           value={input}
           maxLength={500}
-          placeholder='e.g. "May 2-inch PVC pipe kayo?"'
+          placeholder='e.g. "May pako kayo?"'
           aria-label="Your question"
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {

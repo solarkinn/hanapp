@@ -102,10 +102,10 @@ async function Overview() {
       </div>
 
       {/* Pilo leads with the most urgent insight */}
-      <section aria-label="Pilo's top insight" className="relative h-40">
+      <section aria-label="Pilo's top insight" className="relative min-h-40 pt-2 pb-5">
         <div className="absolute inset-x-0 bottom-0 h-24 rounded-[28px] bg-brand-700" />
         <Pilo size={124} idle className="absolute bottom-0 left-2" />
-        <div className="card absolute top-2 right-3 left-[136px] rounded-[20px] px-4 py-3 sm:max-w-md">
+        <div className="card relative mr-3 ml-[136px] rounded-[20px] px-4 py-3 max-[359px]:ml-[116px] sm:max-w-md">
           <p className="text-sm font-bold text-brand-700">Pilo</p>
           <p className="mt-0.5 text-sm text-stone-700">{d.insights[0].text}</p>
         </div>
@@ -125,15 +125,15 @@ async function Overview() {
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Today's numbers">
         {kpis.map((k) => (
-          <div key={k.label} className="card p-4">
+          <div key={k.label} className="card @container p-4">
             <p className="text-xs text-muted sm:text-sm">{k.label}</p>
-            <p className="mt-1 font-display text-2xl font-black sm:text-3xl">{k.value}</p>
+            <p className="mt-1 font-display text-[clamp(1rem,15cqi,1.875rem)] font-black">{k.value}</p>
             <p className={`mt-0.5 text-xs font-semibold ${k.noteStyle}`}>{k.note}</p>
           </div>
         ))}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="card p-5" aria-labelledby="orders-title">
           <h2 id="orders-title" className="mb-1 text-lg">
             Orders to prepare
@@ -159,7 +159,7 @@ async function Overview() {
         </section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="card p-5" aria-labelledby="hourly-title">
           <h2 id="hourly-title" className="mb-6 text-lg">Sales today by hour</h2>
           <BarChart title="Sales today by hour" data={d.hourly} labelEvery={3} />
@@ -170,7 +170,7 @@ async function Overview() {
         </section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="card p-5">
           <h2 className="mb-3 text-lg">Record a sale</h2>
           <RecordSaleForm products={options} />
@@ -208,7 +208,7 @@ async function Overview() {
         </section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="card p-5" aria-labelledby="top-title">
           <h2 id="top-title" className="mb-3 text-lg">Top sellers today</h2>
           {d.topSellers.length === 0 ? (
@@ -220,9 +220,11 @@ async function Overview() {
                   <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 font-display text-xs font-black text-brand-700">
                     {i + 1}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">{t.name}</span>
-                  <span className="shrink-0 text-stone-600">
-                    {t.quantity} sold · {formatPeso(t.total)}
+                  <span className="min-w-0 flex-1 sm:flex sm:justify-between sm:gap-3">
+                    <span className="block truncate">{t.name}</span>
+                    <span className="block shrink-0 text-stone-600">
+                      {t.quantity} sold · {formatPeso(t.total)}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -242,11 +244,11 @@ async function Overview() {
           ) : (
             <ul className="divide-y divide-line text-sm">
               {todays.slice(0, 5).map((s) => (
-                <li key={s.id} className="flex justify-between gap-2 py-2">
-                  <span className="truncate">
+                <li key={s.id} className="py-2 sm:flex sm:justify-between sm:gap-3">
+                  <span className="block truncate">
                     {s.quantity} × {s.product_name}
                   </span>
-                  <span className="shrink-0 text-stone-600">
+                  <span className="block shrink-0 text-stone-600">
                     {formatPeso(Number(s.total))} · {formatTime(s.sold_at)}
                   </span>
                 </li>

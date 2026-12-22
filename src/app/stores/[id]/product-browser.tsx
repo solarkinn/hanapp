@@ -114,7 +114,7 @@ export function ProductBrowser({
       {matches.length === 0 ? (
         <p className="card mt-3 p-6 text-center text-stone-600">Nothing matches. Try another word, or ask Pilo.</p>
       ) : (
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {matches.slice(0, limit).map((p) => {
             const n = basket[p.id] ?? 0;
             return (

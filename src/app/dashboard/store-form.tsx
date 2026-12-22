@@ -133,11 +133,11 @@ export function StoreForm({ store }: { store?: Store }) {
         {DAYS.map((d) => {
           const h = hours[d.key];
           return (
-            <div key={d.key} className="grid grid-cols-[3.5rem_1fr_1fr_auto] items-center gap-2">
-              <span className="text-sm font-semibold">{d.short}</span>
-              <input type="time" className="input py-2" name={`open_${d.key}`} aria-label={`${d.label} opening time`} value={h?.open ?? ""} disabled={!h} onChange={(e) => setDay(d.key, { open: e.target.value, close: h?.close ?? "18:00" })} />
-              <input type="time" className="input py-2" name={`close_${d.key}`} aria-label={`${d.label} closing time`} value={h?.close ?? ""} disabled={!h} onChange={(e) => setDay(d.key, { open: h?.open ?? "08:00", close: e.target.value })} />
-              <label className="flex items-center gap-1.5 text-sm text-stone-600">
+            <div key={d.key} className="grid grid-cols-2 items-center gap-2 sm:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)_auto]">
+              <span className="order-1 text-sm font-semibold sm:order-none">{d.short}</span>
+              <input type="time" className="input order-3 min-w-0 py-2 sm:order-none" name={`open_${d.key}`} aria-label={`${d.label} opening time`} value={h?.open ?? ""} disabled={!h} onChange={(e) => setDay(d.key, { open: e.target.value, close: h?.close ?? "18:00" })} />
+              <input type="time" className="input order-3 min-w-0 py-2 sm:order-none" name={`close_${d.key}`} aria-label={`${d.label} closing time`} value={h?.close ?? ""} disabled={!h} onChange={(e) => setDay(d.key, { open: h?.open ?? "08:00", close: e.target.value })} />
+              <label className="order-2 flex min-h-10 items-center gap-1.5 justify-self-end text-sm text-stone-600 sm:order-none">
                 <input type="checkbox" name={`closed_${d.key}`} className="size-4 accent-brand-700" checked={!h} onChange={(e) => setDay(d.key, e.target.checked ? null : { open: "08:00", close: "18:00" })} />
                 Closed
               </label>

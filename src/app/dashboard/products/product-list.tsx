@@ -104,7 +104,7 @@ export function ProductList({ products }: { products: Product[] }) {
                   {formatPeso(Number(p.price))} / {p.unit}
                   {p.category && <span className="text-muted"> · {p.category}</span>}
                 </p>
-                <div className="mt-1 flex items-center gap-2">
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <StockBadge status={status} />
                   <span className="text-xs text-muted">Updated {timeAgo(p.updated_at, now)}</span>
                 </div>

@@ -132,7 +132,7 @@ async function StoreDetails({ params, searchParams }: Pick<PageProps<"/stores/[i
         </Suspense>
       </section>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <section className="card p-5">
           <h2 className="text-base">Location</h2>
           <p className="mt-1 text-stone-700">{address || "Address not listed"}</p>

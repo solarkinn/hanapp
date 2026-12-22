@@ -34,7 +34,7 @@ export function NavTabs({ path }: { path: string }) {
               <Link
                 href={t.href}
                 aria-current={on ? "page" : undefined}
-                className={`spring flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
+                className={`spring flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold max-[359px]:text-[10px] sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
                   on ? "bg-brand-700/10 text-brand-700" : "text-stone-600 hover:text-ink"
                 }`}
               >

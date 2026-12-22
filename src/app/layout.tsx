@@ -24,9 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-30 border-b border-white/60 bg-paper/75 backdrop-blur-[22px] backdrop-saturate-180">
           <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
-            <Link href="/" className="flex items-center gap-2 font-display text-xl font-black text-brand-700">
+            <Link href="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-black text-brand-700">
               <PiloAvatar size={34} />
-              hanapp
+              {/* The narrowest phones show Pilo alone, leaving room for the menu. */}
+              <span className="max-[379px]:sr-only">hanapp</span>
             </Link>
             <Suspense fallback={<div className="h-9 w-40" />}>
               <SiteNav />
