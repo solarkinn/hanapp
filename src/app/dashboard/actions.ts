@@ -9,6 +9,8 @@ import { DAYS, STORE_CATEGORIES } from "@/lib/constants";
 import { computeReport, summarizeReport } from "@/lib/reports";
 import { createClient } from "@/lib/supabase/server";
 import { isValidDate, manilaDate } from "@/lib/time";
+import { MEDIA_BUCKET } from "@/lib/media";
+import { normalizePhone } from "@/lib/order-types";
 import type { StoreHours } from "@/lib/types";
 
 const refreshDashboard = () => revalidatePath("/dashboard", "layout");
@@ -39,6 +41,29 @@ export async function cancelOrderAsOwner(orderId: string): Promise<{ error?: str
   refreshDashboard();
   return {};
 }
+
+/** The owner looked in their own wallet: did the customer's payment arrive? */
+export async function reviewPayment(orderId: string, received: boolean): Promise<{ error?: string }> {
+  await requireOwnerStore();
+  if (!OrderId.safeParse(orderId).success) return { error: "Order not found" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("review_payment", { p_order_id: orderId, p_received: received === true });
+  if (error) return { error: error.message };
+  refreshDashboard();
+  return {};
+}
+
+/** The owner sent a cancelled order's payment back. */
+export async function markRefunded(orderId: string): Promise<{ error?: string }> {
+  await requireOwnerStore();
+  if (!OrderId.safeParse(orderId).success) return { error: "Order not found" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("mark_refunded", { p_order_id: orderId });
+  if (error) return { error: error.message };
+  refreshDashboard();
+  return {};
+}
+
 const firstError = (e: z.ZodError) => e.issues[0]?.message ?? "Invalid input";
 
 // ---------------------------------------------------------------------------
@@ -97,6 +122,69 @@ export async function saveStore(_prev: FormState, formData: FormData): Promise<F
   refreshDashboard();
   if (!existing) redirect("/dashboard/products/new?first=1");
   return { message: "Store profile saved." };
+}
+
+/** Point the store at an image the browser just uploaded (or none), then delete the old file. */
+export async function setStoreImage(kind: "photo" | "qr", path: string | null): Promise<FormState> {
+  const { store } = await requireOwnerStore();
+  const isPhoto = kind === "photo";
+  if (path !== null && !(path.startsWith(`${store.id}/`) && /^[^/]+\/(photo|qr)-[0-9a-f-]{36}\.jpg$/.test(path))) {
+    return { error: "Invalid image" };
+  }
+  if (!isPhoto && !path && store.payment_wallet && !store.payment_account_number) {
+    return { error: "Add an account number or switch to cash only before removing the QR code." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("stores")
+    .update(isPhoto ? { photo_path: path ?? "" } : { payment_qr_path: path ?? "" })
+    .eq("id", store.id);
+  if (error) return { error: error.message };
+
+  const old = isPhoto ? store.photo_path : store.payment_qr_path;
+  if (old && old !== path) await supabase.storage.from(MEDIA_BUCKET).remove([old]);
+  refreshDashboard();
+  const noun = isPhoto ? "Store photo" : "QR code";
+  return { message: path ? `${noun} saved.` : `${noun} removed.` };
+}
+
+const PaymentSchema = z.object({
+  payment_wallet: z.enum(["", "gcash", "maya", "qrph"]),
+  payment_account_name: z.string().trim().max(80).default(""),
+  payment_account_number: z.string().trim().max(30).default(""),
+});
+
+export async function savePaymentSettings(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { store } = await requireOwnerStore();
+  const parsed = PaymentSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: firstError(parsed.error) };
+  const { payment_wallet: wallet, payment_account_name: name } = parsed.data;
+  let number = parsed.data.payment_account_number;
+
+  const supabase = await createClient();
+  if (!wallet) {
+    // Keep the account details so the owner can switch back on later.
+    const { error } = await supabase.from("stores").update({ payment_wallet: "" }).eq("id", store.id);
+    if (error) return { error: error.message };
+    refreshDashboard();
+    return { message: "Saved. Customers pay cash at the store." };
+  }
+
+  if (!name) return { error: "Enter the account name" };
+  if (number && wallet !== "qrph") {
+    const mobile = normalizePhone(number);
+    if (!mobile) return { error: "Enter a valid mobile number, e.g. 0917 123 4567" };
+    number = mobile;
+  }
+  if (!number && !store.payment_qr_path) return { error: "Enter the account number, or upload your QR code below first" };
+  const { error } = await supabase
+    .from("stores")
+    .update({ payment_wallet: wallet, payment_account_name: name, payment_account_number: number })
+    .eq("id", store.id);
+  if (error) return { error: error.message };
+  refreshDashboard();
+  return { message: "Saved. Customers can now pay you before pickup." };
 }
 
 // ---------------------------------------------------------------------------

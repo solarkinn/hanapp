@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/icons";
 import { Pilo } from "@/components/pilo";
 import { OrderStatusPill } from "@/components/receipt";
 import { formatPeso } from "@/lib/format";
@@ -36,7 +37,7 @@ export function MyOrders() {
         <Pilo size={110} idle />
         <p className="mt-3 font-display text-xl font-extrabold">No orders yet</p>
         <p className="mt-1 max-w-sm text-sm text-stone-600">
-          Open a store&apos;s chat and tell Pilo &ldquo;Pabili po…&rdquo; to set items aside. You pay when you pick them up.
+          Open a store&apos;s chat and tell Pilo &ldquo;Pabili po…&rdquo;, or add items from the store&apos;s page, to set them aside for pickup.
         </p>
         <Link href="/stores" className="btn-primary mt-5">
           Find a store
@@ -48,19 +49,25 @@ export function MyOrders() {
   return (
     <ul className="space-y-3">
       {orders.map((o) => (
-        <li key={o.id}>
-          <Link href={`/orders/${o.id}`} className="card spring flex items-center gap-4 p-4">
+        <li key={o.id} className="card p-4">
+          <Link href={`/orders/${o.id}`} className="spring flex items-center gap-4">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{o.store.name}</p>
               <p className="text-sm text-muted">
                 {o.code} · {formatDateTime(o.createdAt)} · {o.items.reduce((n, i) => n + i.quantity, 0)} items
               </p>
               <div className="mt-2">
-                <OrderStatusPill status={o.status} />
+                <OrderStatusPill receipt={o} />
               </div>
             </div>
             <span className="font-display text-lg font-black">{formatPeso(o.total)}</span>
           </Link>
+          {o.status !== "pending" && (
+            <Link href={`/stores/${o.store.id}?again=${o.id}#products`} className="btn-ghost mt-2 -ml-3 min-h-10 px-3 py-1.5">
+              <Icon name="receipt" size={16} />
+              Order again
+            </Link>
+          )}
         </li>
       ))}
     </ul>

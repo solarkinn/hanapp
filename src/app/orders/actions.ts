@@ -21,7 +21,7 @@ async function readReceipt(supabase: Awaited<ReturnType<typeof createClient>>, i
   return (data as Receipt | null) ?? null;
 }
 
-/** Reserve the items. Prices and stock are checked again in the database; payment happens at the store. */
+/** Reserve the items. Prices and stock are checked again in the database; payment happens after, by wallet or at the store. */
 export async function placeOrder(input: z.input<typeof PlaceOrder>): Promise<Result> {
   const parsed = PlaceOrder.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the order details" };
@@ -39,6 +39,29 @@ export async function placeOrder(input: z.input<typeof PlaceOrder>): Promise<Res
 
   const receipt = await readReceipt(supabase, id as string);
   return receipt ? { receipt } : { error: "Order placed, but the receipt couldn't load. Check My orders." };
+}
+
+/**
+ * The customer paid the store in their wallet app and sends the reference number.
+ * This only asks the store to check: the order isn't paid until the owner confirms it.
+ */
+export async function submitPayment(orderId: string, reference: string, phone: string): Promise<Result> {
+  if (!z.uuid().safeParse(orderId).success) return { error: "Order not found" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_payment", {
+    p_order_id: orderId,
+    p_ref: String(reference).slice(0, 60),
+    p_phone: normalizePhone(String(phone)),
+  });
+  if (error) return { error: error.message };
+  const receipt = await readReceipt(supabase, orderId);
+  return receipt ? { receipt } : { error: "Order not found" };
+}
+
+/** Latest state of one receipt, for screens waiting on the store. */
+export async function fetchReceipt(orderId: string): Promise<Receipt | null> {
+  if (!z.uuid().safeParse(orderId).success) return null;
+  return readReceipt(await createClient(), orderId);
 }
 
 /** Cancel a pending order and put its stock back. Guests prove it's theirs with the order's phone number. */

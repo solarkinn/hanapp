@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Icon } from "@/components/icons";
+import { PaymentPanel } from "@/components/payment-panel";
 import { ReceiptView } from "@/components/receipt";
 import { formatPeso } from "@/lib/format";
 import { rememberCustomer, rememberOrder, savedCustomer } from "@/lib/order-device";
-import { normalizePhone, type OrderDraft, type Receipt } from "@/lib/order-types";
+import { normalizePhone, WALLET_LABEL, type OrderDraft, type Receipt } from "@/lib/order-types";
 import { placeOrder } from "@/app/orders/actions";
 
 /** Pilo's draft order. Nothing is reserved until the customer taps Confirm order. */
-export function OrderDraftCard({ draft }: { draft: OrderDraft }) {
+export function OrderDraftCard({ draft, onPlaced }: { draft: OrderDraft; onPlaced?: () => void }) {
   const [quantities, setQuantities] = useState(() => draft.items.map((i) => i.quantity));
   const [customer, setCustomer] = useState(() => (typeof window === "undefined" ? null : savedCustomer()) ?? { name: "", phone: "" });
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -21,6 +22,9 @@ export function OrderDraftCard({ draft }: { draft: OrderDraft }) {
     return (
       <div className="reply-in w-full max-w-sm">
         <ReceiptView receipt={receipt} />
+        <div className="mt-3">
+          <PaymentPanel receipt={receipt} onReceipt={setReceipt} startOpen={draft.payNow} />
+        </div>
         <Link href={`/orders/${receipt.id}`} className="mt-2 inline-block text-sm font-semibold text-brand-700 hover:underline">
           Open receipt
         </Link>
@@ -51,6 +55,7 @@ export function OrderDraftCard({ draft }: { draft: OrderDraft }) {
       rememberCustomer({ name: customer.name.trim(), phone: customer.phone });
       rememberOrder(res.receipt.id);
       setReceipt(res.receipt);
+      onPlaced?.();
     });
   }
 
@@ -98,7 +103,9 @@ export function OrderDraftCard({ draft }: { draft: OrderDraft }) {
       </div>
       <p className="mt-1 flex items-center gap-1.5 text-xs text-brand-800">
         <Icon name="store" size={14} />
-        Pay in cash at the store when you pick up. No online payment.
+        {draft.wallet
+          ? `Pay with ${WALLET_LABEL[draft.wallet]} after confirming, or in cash when you pick up.`
+          : "Pay in cash at the store when you pick up."}
       </p>
 
       <div className="mt-4 grid gap-2 sm:grid-cols-2">

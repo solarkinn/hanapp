@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { PaymentPanel } from "@/components/payment-panel";
 import { useEffect, useState, useTransition } from "react";
 import { rememberOrder, savedCustomer } from "@/lib/order-device";
 import type { Receipt } from "@/lib/order-types";
@@ -28,10 +29,12 @@ export function ReceiptActions({ receipt }: { receipt: Receipt }) {
 
   return (
     <div className="mt-5 space-y-3 print:hidden">
+      <PaymentPanel receipt={receipt} onReceipt={() => router.refresh()} />
       <button className="btn-secondary w-full" onClick={() => window.print()}>
         Print or save as PDF
       </button>
       {receipt.status === "pending" &&
+        !["submitted", "confirmed"].includes(receipt.paymentStatus) &&
         (confirming ? (
           <div className="card space-y-3 p-4">
             <p className="text-sm">

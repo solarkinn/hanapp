@@ -6,6 +6,7 @@ import { OpenBadge } from "@/components/badges";
 import { ContactLinks, type StoreContact } from "@/components/contact-links";
 import { Icon } from "@/components/icons";
 import { Pilo, PiloAvatar } from "@/components/pilo";
+import { savedOrderIds } from "@/lib/order-device";
 import { splitMessage, stripDraftMarkers } from "@/lib/order-types";
 import { OrderDraftCard } from "./order-draft-card";
 
@@ -52,6 +53,7 @@ export function Chat({
         // Order cards travel as markers in the text; the model only needs to know one was shown.
         body: JSON.stringify({
           storeId: store.id,
+          orderIds: savedOrderIds().slice(0, 10),
           messages: history.slice(-10).map((m) => ({ ...m, content: stripDraftMarkers(m.content) })),
         }),
       });

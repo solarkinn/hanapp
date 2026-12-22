@@ -9,6 +9,8 @@ const Body = z.object({
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) }))
     .min(1)
     .max(20),
+  // Orders this device placed, so Pilo can check on them.
+  orderIds: z.array(z.uuid()).max(10).catch([]),
 });
 
 export async function POST(request: Request) {
@@ -24,7 +26,7 @@ export async function POST(request: Request) {
   if (history.at(-1)?.role !== "user") return new Response("Last message must be from the user", { status: 400 });
 
   const encoder = new TextEncoder();
-  const gen = answerChat(supabase, store as Store, history);
+  const gen = answerChat(supabase, store as Store, history, parsed.data.orderIds);
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
       try {

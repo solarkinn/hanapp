@@ -15,8 +15,12 @@ export default function PrivacyPage() {
         <li>Account details: your name, email address, and role (customer or business owner).</li>
         <li>For business owners: store profile, products, stock levels, recorded sales, and generated reports.</li>
         <li>
+          Orders you place: your name, mobile number, items, and, if you pay by wallet, the payment reference number you enter.
+        </li>
+        <li>
           Chat messages you send to a store&apos;s assistant are processed to answer you and are not stored in your
-          account. Messages are sent to our AI provider (Groq) only to generate the reply.
+          account. Messages are sent to our AI provider (Groq) only to generate the reply. If you ask about an order, its
+          code, items and status are sent too.
         </li>
       </ul>
       <h2>How we use it</h2>
@@ -26,7 +30,10 @@ export default function PrivacyPage() {
       </p>
       <h2>Who can see it</h2>
       <p>
-        Store profiles and product availability are public so customers can find them. Sales and reports are visible
+        Store profiles and product availability are public so customers can find them. This includes a
+        store&apos;s photo and, if the owner accepts wallet payments, the account name, number and QR code they add. The store
+        sees the name, number and payment reference on orders placed with it. Favorite stores are saved only on your device.
+        Sales and reports are visible
         only to the store&apos;s owner.
       </p>
       <h2>Your rights</h2>

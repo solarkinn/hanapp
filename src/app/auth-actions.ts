@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/components/form-message";
+import { MEDIA_BUCKET } from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
 
 const SignupSchema = z.object({
@@ -62,6 +63,18 @@ export async function logout() {
 export async function deleteAccount(_prev: FormState, formData: FormData): Promise<FormState> {
   if (formData.get("confirm") !== "DELETE") return { error: 'Type DELETE to confirm' };
   const supabase = await createClient();
+  // Deleting the account removes database rows but not files, so clear the store's images first.
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { error: "Log in again to delete your account" };
+  const { data: store } = await supabase.from("stores").select("id").eq("owner_id", auth.user.id).maybeSingle();
+  if (store) {
+    const bucket = supabase.storage.from(MEDIA_BUCKET);
+    const { data: files } = await bucket.list(store.id);
+    if (files?.length) {
+      const { error } = await bucket.remove(files.map((f) => `${store.id}/${f.name}`));
+      if (error) return { error: "Couldn't delete your store photos. Please try again." };
+    }
+  }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return { error: error.message };
   await supabase.auth.signOut();

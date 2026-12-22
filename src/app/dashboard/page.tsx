@@ -13,7 +13,7 @@ import { formatTime, manilaDayRange } from "@/lib/time";
 import type { Sale } from "@/lib/types";
 import { BarChart } from "./bar-chart";
 import { LiveRefresh } from "./live-refresh";
-import { PendingOrders } from "./pending-orders";
+import { PendingOrders, type RefundDue, RefundsDue } from "./pending-orders";
 import { saleOptions } from "./queries";
 import { RecordSaleForm } from "./record-sale-form";
 
@@ -33,7 +33,7 @@ async function Overview() {
   await supabase.rpc("expire_orders", { p_store_id: store.id });
   const now = new Date();
   const days = lastSevenDays(now);
-  const [{ data: salesData }, { products, options }, { data: pendingData }] = await Promise.all([
+  const [{ data: salesData }, { products, options }, { data: pendingData }, { data: refundData }] = await Promise.all([
     supabase
       .from("sales")
       .select("*")
@@ -44,10 +44,16 @@ async function Overview() {
     saleOptions(supabase, store.id),
     supabase
       .from("orders")
-      .select("id, code, customer_name, customer_phone, total, created_at, expires_at, order_items(product_name, quantity, unit)")
+      .select("id, code, customer_name, customer_phone, total, created_at, expires_at, payment_status, payment_ref, order_items(product_name, quantity, unit)")
       .eq("store_id", store.id)
       .eq("status", "pending")
       .order("created_at", { ascending: true }),
+    supabase
+      .from("orders")
+      .select("id, code, customer_name, customer_phone, total")
+      .eq("store_id", store.id)
+      .eq("payment_status", "refund_due")
+      .order("closed_at", { ascending: true }),
   ]);
   const sales = (salesData ?? []) as Sale[];
   const pending = (pendingData ?? []) as PendingOrder[];
@@ -105,6 +111,18 @@ async function Overview() {
         </div>
       </section>
 
+      {!store.photo_path && (
+        <Link href="/dashboard/store" className="card spring flex items-center gap-3 p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+            <Icon name="camera" size={22} />
+          </span>
+          <span className="text-sm">
+            <span className="block font-semibold">Add a photo of your store</span>
+            <span className="text-stone-600">It helps customers recognize the place when they arrive.</span>
+          </span>
+        </Link>
+      )}
+
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Today's numbers">
         {kpis.map((k) => (
           <div key={k.label} className="card p-4">
@@ -121,7 +139,8 @@ async function Overview() {
             Orders to prepare
             {d.kpis.pendingCount > 0 && <span className="pill ml-2 bg-amber-100 align-middle text-amber-900">{d.kpis.pendingCount}</span>}
           </h2>
-          <p className="mb-2 text-xs text-muted">Reserved in the chat. Customers pay in cash when they pick up.</p>
+          <p className="mb-2 text-xs text-muted">{store.payment_wallet ? "Customers pay by wallet, or in cash at pickup." : "Customers pay in cash at pickup."}</p>
+          <RefundsDue orders={(refundData ?? []) as RefundDue[]} />
           <PendingOrders orders={pending} now={now.getTime()} />
         </section>
 

@@ -4,8 +4,11 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { OpenBadge } from "@/components/badges";
 import { Icon } from "@/components/icons";
-import { StoreAvatar } from "@/components/store-avatar";
+import { FavoriteButton } from "@/components/favorite-button";
+import { StorePhoto } from "@/components/store-photo";
+import { useFavorites } from "@/lib/favorites";
 import { distanceKm } from "@/lib/format";
+import { WALLET_LABEL, type Wallet } from "@/lib/order-types";
 
 export type StoreCard = {
   id: string;
@@ -16,7 +19,11 @@ export type StoreCard = {
   latitude: number | null;
   longitude: number | null;
   status: { open: boolean; label: string };
+  photo_path: string;
+  wallet: Wallet | null;
 };
+
+const toggleStyle = (on: boolean) => `btn ${on ? "bg-brand-700 text-white" : "bg-white text-ink shadow-lift"}`;
 
 const RADII = [1, 3, 5, 10, 25];
 
@@ -26,7 +33,11 @@ export function StoreList({ stores }: { stores: StoreCard[] }) {
   const [geoError, setGeoError] = useState("");
   const [locating, setLocating] = useState(false);
 
-  const shown = useMemo(() => {
+  const [openOnly, setOpenOnly] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const favorites = useFavorites();
+
+  const nearby = useMemo(() => {
     if (!here) return stores.map((s) => ({ ...s, km: null as number | null }));
     return stores
       .map((s) => ({
@@ -36,6 +47,7 @@ export function StoreList({ stores }: { stores: StoreCard[] }) {
       .filter((s) => s.km != null && s.km <= radius)
       .sort((a, b) => a.km! - b.km!);
   }, [stores, here, radius]);
+  const shown = nearby.filter((s) => (!openOnly || s.status.open) && (!favoritesOnly || favorites.ids.has(s.id)));
 
   function locate() {
     if (!navigator.geolocation) return setGeoError("Your browser can't share location.");
@@ -74,32 +86,51 @@ export function StoreList({ stores }: { stores: StoreCard[] }) {
             {locating ? "Locating…" : "Near me"}
           </button>
         )}
+        <button type="button" className={toggleStyle(openOnly)} aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}>
+          <Icon name="clock" size={16} />
+          Open now
+        </button>
+        <button type="button" className={toggleStyle(favoritesOnly)} aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}>
+          <Icon name="heart" size={16} />
+          Favorites
+        </button>
         <span className="ml-auto text-stone-500">{shown.length} store{shown.length === 1 ? "" : "s"}</span>
       </div>
       {geoError && <p className="mb-3 text-sm text-red-700">{geoError}</p>}
 
       {shown.length === 0 ? (
         <div className="card p-8 text-center text-stone-600">
-          No stores found. Try a different name, category, or a wider distance.
+          {favoritesOnly && !favorites.ids.size
+            ? "No favorites yet. Tap the heart on a store to keep it here."
+            : "No stores found. Try a different name, category, or fewer filters."}
         </div>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((s) => (
-            <li key={s.id}>
-              <Link href={`/stores/${s.id}`} className="card spring flex h-full gap-3 p-4">
-                <StoreAvatar name={s.name} />
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="flex items-start justify-between gap-2">
+            <li key={s.id} className="relative">
+              <Link href={`/stores/${s.id}`} className="card spring flex h-full flex-col overflow-hidden">
+                <span className="relative block aspect-[16/10] w-full overflow-hidden">
+                  <StorePhoto store={s} />
+                </span>
+                <span className="flex flex-1 flex-col gap-1 p-4">
+                  <span className="flex items-start justify-between gap-2">
                     <h2 className="font-sans text-base font-semibold tracking-normal text-ink">{s.name}</h2>
                     {s.km != null && <span className="shrink-0 text-xs text-muted">{s.km.toFixed(1)} km</span>}
-                  </div>
-                  <p className="text-xs font-semibold text-brand-700">{s.category}</p>
-                  {s.address && <p className="text-sm text-stone-600">{s.address}</p>}
-                  <div className="mt-auto pt-1.5">
+                  </span>
+                  <span className="text-xs font-semibold text-brand-700">{s.category}</span>
+                  {s.address && <span className="text-sm text-stone-600">{s.address}</span>}
+                  <span className="mt-auto flex flex-wrap gap-1.5 pt-2">
                     <OpenBadge open={s.status.open} label={s.status.label} />
-                  </div>
-                </div>
+                    {s.wallet && (
+                      <span className="pill bg-well text-stone-700">
+                        <Icon name="wallet" size={13} />
+                        {s.wallet === "qrph" ? "QR Ph" : WALLET_LABEL[s.wallet]}
+                      </span>
+                    )}
+                  </span>
+                </span>
               </Link>
+              <FavoriteButton storeId={s.id} storeName={s.name} className="absolute top-3 right-3" />
             </li>
           ))}
         </ul>
