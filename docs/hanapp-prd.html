@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Source of "Hanapp PRD.pdf". After editing, open in Chrome and print to PDF (A4, default margins, background graphics on). -->
+<title>Hanapp - Product Requirements Document</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+@page{size:A4;margin:22mm 18mm 17mm;@top-left{content:"Hanapp";font:700 9px Poppins;color:#0f766e;border-bottom:1px solid #d1d5db;margin-bottom:5mm;padding-bottom:2mm;vertical-align:bottom}@top-right{content:"Product Requirements Document  |  v1.2 Draft";font:9px Poppins;color:#6b7280;border-bottom:1px solid #d1d5db;margin-bottom:5mm;padding-bottom:2mm;vertical-align:bottom}@bottom-center{content:"Page " counter(page);font:9px Poppins;color:#6b7280}}
+@page:first{@top-left{content:none;border:0}@top-right{content:none;border:0}}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:13.5px/1.5 Carlito,Calibri,sans-serif;color:#1f2937;margin:0}
+h1,h2,h3,.kicker,.tag,th{font-family:Poppins,sans-serif}h1{font-size:46px;line-height:1.1;margin:6px 0;color:#0f766e}h2{font-size:19px;color:#0f766e;margin:26px 0 8px;break-after:avoid}h3{font-size:13.5px;font-weight:500;margin:16px 0 6px;break-after:avoid}.brk{break-before:page;margin-top:0}
+p{margin:6px 0}ul,ol{margin:6px 0;padding-left:22px}li{margin:3px 0;break-inside:avoid}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;line-height:1.4;margin:8px 0}th{background:#0f766e;color:#fff;font-weight:500;font-size:10.5px;text-align:left;padding:7px 8px}td{padding:5px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;overflow-wrap:break-word}tbody tr:nth-child(even){background:#f9fafb}tr{break-inside:avoid}
+.pitch{background:#e6f2f1;border-left:4px solid #0f766e;padding:10px 14px;margin:12px 0}.cover{padding-top:30mm}.kicker{font-size:11px;color:#6b7280;letter-spacing:.04em}.tag{font-size:17px}.sub{color:#6b7280;font-size:14px}.meta{margin:12mm 0 9mm}.meta td:first-child{width:28%;font-weight:700;color:#6b7280}.meta tr{background:none!important}
+@media screen{body{max-width:820px;margin:0 auto;padding:24px}}
+</style>
+</head>
+<body>
+<section class="cover"><p class="kicker">PRODUCT REQUIREMENTS DOCUMENT</p><h1>Hanapp</h1><p class="tag">Know if it's in stock before you go.</p>
+<p class="sub">An AI-assisted store inquiry, ordering and inventory platform for small and medium businesses in the Philippines.</p>
+<table class="meta"><tbody><tr><td>Product</td><td>Hanapp (hanap + app)</td></tr><tr><td>Document type</td><td>Product Requirements Document (PRD)</td></tr><tr><td>Version</td><td>1.2 (Draft): store photos, customer ordering and direct wallet payments</td></tr><tr><td>Date</td><td>December 22, 2026</td></tr><tr><td>Course</td><td>Technopreneurship: Final Project</td></tr><tr><td>Prepared by</td><td>Project Group [add member names]</td></tr><tr><td>Target demo date</td><td>December 22, 2026</td></tr></tbody></table>
+<h3>What changed since version 1.1</h3><ul>
+<li><b>Store photos:</b> owners add a storefront photo so customers can recognize the place, not only find it on a map (FR-37).</li>
+<li><b>Customer side:</b> photo cards, category shortcuts, favorites, a browsable product list and order again (FR-14, FR-16 to FR-18).</li>
+<li><b>Orders and payments:</b> pickup orders, and paying the store directly by wallet. "Online payments and checkout" is no longer a non-goal (sections 3 and 7.6).</li>
+<li><b>AI:</b> Pilo can prepare an order within a budget and report an order's status, but can never move money (section 8.1).</li>
+<li><b>Status column:</b> each requirement is now marked Built or Planned.</li></ul></section>
+<h2 class=brk>1. Overview</h2>
+<p>Hanapp is a web-based SaaS that connects shoppers with small and medium businesses (SMBs) through Pilo, an AI chat assistant that answers stock inquiries instantly from the store's live inventory. Customers can reserve items for pickup and pay the store in cash or straight to its wallet. For business owners, Hanapp doubles as a lightweight inventory tool that automatically generates a Daily Sales Report in PDF.</p>
+<div class="pitch"><b>One-line pitch:</b> Hanapp lets customers ask any partner store "May stock ba kayo?", get an accurate answer in seconds, and reserve the item before they go, while owners get their inventory and daily sales reporting handled for them.</div>
+<h2>2. Problem Statement</h2>
+<h3>For customers</h3>
+<ul>
+<li>Going to a physical store without knowing if an item is in stock wastes time, fare, and effort.</li>
+<li>Online inquiries through Facebook Messenger or text often take hours to get a reply, and the answer is frequently "wala na po."</li>
+<li>A map pin alone is often not enough to recognize a small store on a busy street.</li></ul>
+<h3>For business owners</h3>
+<ul>
+<li>Owners and staff spend a large part of their day answering repetitive "available pa po ba?" messages.</li>
+<li>Slow replies lose customers to competitors who answer first.</li>
+<li>Many SMBs track stock and sales in notebooks or spreadsheets, and compiling a daily sales summary is tedious.</li>
+<li>Many small stores already accept GCash or Maya, but have no payment gateway account and must match payments to orders by hand.</li></ul>
+<h2>3. Goals and Non-Goals</h2>
+<h3>Goals</h3>
+<ul>
+<li>Let customers find a store and confirm item availability through an AI chat in under one minute.</li>
+<li>Ensure the AI only answers from the store's actual inventory data and never guesses stock levels.</li>
+<li>Let customers reserve items for pickup and, if the store allows it, pay the store directly before they go.</li>
+<li>Give owners a simple way to set up their store and keep stock levels updated.</li>
+<li>Automatically generate a clear, downloadable Daily Sales Report (PDF) for each store.</li></ul>
+<h3>Non-Goals (for this version)</h3>
+<ul>
+<li>Holding, processing or forwarding money. Payments go straight from the customer's wallet to the store's; Hanapp only tracks what each side reports.</li>
+<li>Automatic payment verification. This needs a licensed payment provider (see section 13).</li>
+<li>Delivery and cash on delivery. Orders are for pickup.</li>
+<li>Full point-of-sale (POS) features such as cash drawer handling or barcode scanning.</li>
+<li>Native iOS or Android apps. The MVP is a responsive web app that works on phones.</li>
+<li>Automatic integration with existing POS or e-commerce systems.</li></ul>
+<h2>4. Success Metrics</h2>
+<table><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th>Metric</th><th>Target (demo / pilot)</th></tr></thead><tbody>
+<tr><td>AI chat response time</td><td>Answer delivered in 5 seconds or less for a typical stock question</td></tr>
+<tr><td>Stock answer accuracy</td><td>100% of stock answers match the database in test scenarios</td></tr>
+<tr><td>Time to find a store and get an answer</td><td>Under 60 seconds for a first-time customer</td></tr>
+<tr><td>Owner setup time</td><td>A new store is configured with 10 products in under 10 minutes</td></tr>
+<tr><td>Report generation</td><td>Daily Sales Report PDF generated in under 30 seconds, with correct totals</td></tr>
+<tr><td>Payment accuracy</td><td>No order shows as paid unless the owner confirmed it</td></tr>
+</tbody></table>
+<h2>5. Target Users and Personas</h2>
+<table><colgroup><col style="width:26%"><col style="width:37%"><col style="width:37%"></colgroup><thead><tr><th>Persona</th><th>Description</th><th>Main needs</th></tr></thead><tbody>
+<tr><td><b>Customer</b> "Mia," 21, student</td><td>Shops for school supplies, snacks, and phone accessories; commutes by jeepney; pays with GCash or cash.</td><td>Know if an item is available before traveling; get a fast reply; see price, store hours and what the store looks like.</td></tr>
+<tr><td><b>Business Owner</b> "Mang Ben," 45, hardware store owner</td><td>Runs a small store with 1 to 3 staff. Uses a phone more than a laptop. Not very technical.</td><td>Spend less time replying to inquiries; keep track of stock; know which orders are paid; get a quick daily sales summary.</td></tr>
+<tr><td><b>Store Staff</b> (P2)</td><td>Helps the owner update stock and record sales during the day.</td><td>Fast stock updates from a phone without access to sensitive settings.</td></tr>
+</tbody></table>
+<h2>6. User Flows</h2>
+<h3>Customer flow</h3>
+<ol>
+<li>Open Hanapp and find a store by name, category or location. No account is needed.</li>
+<li>Open the store page to see its photo, hours and products, or tap Ask Pilo.</li>
+<li>Ask about an item (e.g., "May 2-inch PVC pipe kayo?"). The AI checks inventory and replies with availability, price, and quantity status. If it is out of stock, the AI suggests in-stock alternatives from the same store.</li>
+<li>Add items from the list, or tell Pilo "Pabili po...". Review the order card and tap Confirm order. The store sets the items aside for 24 hours.</li>
+<li>Pay in cash at pickup, or pay now by wallet (next flow).</li></ol>
+<h3>Wallet payment flow</h3>
+<ol>
+<li>The receipt shows the store's QR code, account name, account number and the exact amount.</li>
+<li>The customer pays in their own wallet app, then enters the reference number on the receipt.</li>
+<li>The order shows "Store is checking payment", and the items stay reserved.</li>
+<li>The owner looks for the payment in their own wallet and taps Payment received or Not received.</li>
+<li>The customer sees the result without reloading, and picks up with the order code.</li></ol>
+<h3>Business owner flow</h3>
+<ol>
+<li>Sign up and choose Business Owner.</li>
+<li>Configure the store: name, business category, address, hours, and contact details. Then add a photo and, if wanted, wallet payment details.</li>
+<li>Add products: name, price, quantity, unit, and optional aliases (e.g., "yosi" or brand nicknames).</li>
+<li>Throughout the day, update stock, record sales, check payments and prepare orders.</li>
+<li>At closing (or on demand), generate the Daily Sales Report PDF.</li></ol>
+<h2>7. Functional Requirements</h2>
+<p>Priority: <b>P0</b> = must have for the demo, <b>P1</b> = should have, <b>P2</b> = nice to have / future.</p>
+<h3>7.1 Accounts and Roles</h3>
+<table><colgroup><col style="width:9%"><col style="width:67%"><col style="width:11%"><col style="width:13%"></colgroup><thead><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+<tr><td>FR-01</td><td>Users can sign up and log in with email and password.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-02</td><td>Users choose a role at sign-up: Customer or Business Owner.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-03</td><td>Customers can browse, chat and order without an account (guest mode).</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-04</td><td>Owners can invite staff accounts with limited permissions.</td><td>P2</td><td>Planned</td></tr>
+</tbody></table>
+<h3>7.2 Customer Side</h3>
+<table><colgroup><col style="width:9%"><col style="width:67%"><col style="width:11%"><col style="width:13%"></colgroup><thead><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+<tr><td>FR-10</td><td>Search stores by name and business category.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-11</td><td>Store page shows name, category, address, hours, and an open/closed indicator.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-12</td><td>Start an AI chat with a selected store.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-13</td><td>Filter stores by location or distance.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-14</td><td>Save favorite stores for quick access (kept on the device).</td><td>P2</td><td>Built</td></tr>
+<tr><td>FR-15</td><td>Request a notification when an out-of-stock item is restocked.</td><td>P2</td><td>Planned</td></tr>
+<tr><td>FR-16</td><td>Store list shows photos, category shortcuts, accepted payments and an Open now filter.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-17</td><td>Browse and search a store's products with price and stock status, and add them to an order.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-18</td><td>Order again from a past order, limited to current stock and with changed prices pointed out.</td><td>P2</td><td>Built</td></tr>
+</tbody></table>
+<h3>7.3 AI Chat Assistant</h3>
+<table><colgroup><col style="width:9%"><col style="width:67%"><col style="width:11%"><col style="width:13%"></colgroup><thead><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+<tr><td>FR-20</td><td>The AI answers stock questions by looking up the store's inventory in the database (tool/function calling), not from memory.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-21</td><td>Replies include availability status, price, and stock level (e.g., In stock / Few left / Out of stock).</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-22</td><td>The AI understands English, Filipino, and Taglish, plus product aliases and common misspellings.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-23</td><td>If an item is not found, the AI says so clearly and suggests similar in-stock products.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-24</td><td>The AI stays on topic (the selected store's products, hours, and location) and politely declines unrelated requests.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-25</td><td>The AI can answer store FAQs (hours, address, contact, payment options) from the store profile.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-26</td><td>Chat offers a "Contact the store directly" option when the AI cannot help.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-27</td><td>Owners can view anonymized logs of top-asked items and unmet requests.</td><td>P2</td><td>Planned</td></tr>
+<tr><td>FR-28</td><td>The AI prepares an order card from a chat message, warns when it goes over a stated budget, and leaves confirmation to the customer.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-29</td><td>The AI can check the status and payment of the customer's own orders at that store.</td><td>P2</td><td>Built</td></tr>
+</tbody></table>
+<h3>7.4 Business Owner Side</h3>
+<table><colgroup><col style="width:9%"><col style="width:67%"><col style="width:11%"><col style="width:13%"></colgroup><thead><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+<tr><td>FR-30</td><td>Configure store profile: name, business category, address, hours, contact.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-31</td><td>Add, edit, and delete products (name, price, quantity, unit, aliases, category).</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-32</td><td>Update stock quantities quickly from a phone.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-33</td><td>Record a sale (product, quantity, price), which automatically reduces stock.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-34</td><td>Set a low-stock threshold per product; dashboard highlights low-stock items.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-35</td><td>Bulk import products from a CSV/Excel file.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-36</td><td>Dashboard shows today's sales total, items sold, and low-stock alerts.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-37</td><td>Add, change or remove a store photo. Photos are resized and stripped of hidden data such as GPS location before upload.</td><td>P1</td><td>Built</td></tr>
+</tbody></table>
+<h3>7.5 Daily Sales Report (PDF)</h3>
+<table><colgroup><col style="width:9%"><col style="width:67%"><col style="width:11%"><col style="width:13%"></colgroup><thead><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+<tr><td>FR-40</td><td>Generate a Daily Sales Report PDF for a selected date, on demand.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-41</td><td>Report includes: store name, date, total sales (PHP), number of transactions, items sold per product, and top-selling items.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-42</td><td>Report includes end-of-day stock levels and a list of low-stock / out-of-stock items.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-43</td><td>The AI writes a short plain-language summary and restock suggestions; all numbers come from the database, not the AI.</td><td>P0</td><td>Built</td></tr>
+<tr><td>FR-44</td><td>Past reports are saved and can be downloaded again.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-45</td><td>Automatic report generation at store closing time.</td><td>P2</td><td>Planned</td></tr>
+</tbody></table>
+<h3>7.6 Orders and Payments</h3>
+<table><colgroup><col style="width:9%"><col style="width:67%"><col style="width:11%"><col style="width:13%"></colgroup><thead><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+<tr><td>FR-50</td><td>Reserve items for pickup. Stock is held for 24 hours, then returned if the order is neither paid nor picked up.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-51</td><td>Every order has a receipt with a code to show at the counter. Customers find their receipts under My orders.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-52</td><td>Owners choose cash only, or cash plus one wallet option (GCash, Maya or QR Ph), with an account name and a number or QR code.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-53</td><td>Customers pay the store directly and submit the wallet's reference number. A reference number can be used only once per store.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-54</td><td>Only the store owner can mark a payment as received or not received. A submitted payment never counts as paid.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-55</td><td>An order is not expired while its payment is being checked or after it is confirmed.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-56</td><td>After sending a payment, the customer must contact the store to cancel. If the owner cancels a paid order, it is listed as a refund due until the owner marks it sent.</td><td>P1</td><td>Built</td></tr>
+<tr><td>FR-57</td><td>Payments are verified automatically through a licensed payment provider.</td><td>P2</td><td>Planned</td></tr>
+</tbody></table>
+<h2>8. AI Design and Guardrails</h2>
+<p>The most important rule for Hanapp's AI is <b>never guess stock</b>. A wrong "yes, available" sends a customer on a wasted trip, which is exactly the problem Hanapp exists to solve.</p>
+<ul>
+<li><b>Grounded answers:</b> the model calls a searchInventory tool; the backend runs the database query and returns results. The model only phrases the answer.</li>
+<li><b>Store isolation:</b> each chat is locked to one store. The tools only return that store's data.</li>
+<li><b>Numbers from code:</b> order totals, budget checks and report tables are computed by the backend. For the report, the model receives the computed data and returns a JSON summary (validated with Zod) that is placed into the PDF template.</li>
+<li><b>Freshness:</b> each product has a "last updated" time. If stock data is older than 24 hours, the AI adds a note that availability should be confirmed with the store.</li>
+<li><b>Fallback:</b> if the model is unavailable, the chat falls back to a basic keyword search of the inventory so customers still get an answer.</li></ul>
+<h3>8.1 Agentic ordering, with people in control of money</h3>
+<p>Pilo handles the steps around a payment. The two steps that involve money or trust stay with people.</p>
+<table><colgroup><col style="width:32%"><col style="width:18%"><col style="width:50%"></colgroup><thead><tr><th>Step</th><th>Who does it</th><th>Safeguard</th></tr></thead><tbody>
+<tr><td>Find items and build the order</td><td>Pilo</td><td>Prices and stock are read from the database and checked again when the order is placed</td></tr>
+<tr><td>Check the total against a budget</td><td>Pilo</td><td>Computed by code; Pilo never drops items on its own</td></tr>
+<tr><td>Confirm the order</td><td>Customer</td><td>Nothing is reserved until they tap Confirm order</td></tr>
+<tr><td>Send the money</td><td>Customer</td><td>Done in their own wallet app; Hanapp never asks for a PIN or OTP</td></tr>
+<tr><td>Confirm the money arrived</td><td>Store owner</td><td>Checked in their own wallet; screenshots and chat messages are not proof</td></tr>
+<tr><td>Report the order status</td><td>Pilo</td><td>Says "received" only when the owner has confirmed it</td></tr>
+</tbody></table>
+<h2>9. Non-Functional Requirements</h2>
+<table><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>Category</th><th>Requirement</th></tr></thead><tbody>
+<tr><td>Performance</td><td>Pages load in under 3 seconds on a typical mobile connection; chat replies in 5 seconds or less.</td></tr>
+<tr><td>Usability</td><td>Mobile-first, responsive design. Owner tasks (update stock, record a sale) take 3 taps or fewer.</td></tr>
+<tr><td>Language</td><td>UI in English with Filipino-friendly wording; AI supports English, Filipino, and Taglish.</td></tr>
+<tr><td>Security</td><td>Passwords hashed; role-based access; row-level security so owners can only see their own store data. Payment status changes only through checked database functions.</td></tr>
+<tr><td>Privacy</td><td>Comply with the Data Privacy Act of 2012 (RA 10173): collect minimal personal data, show a privacy notice, and allow account deletion, including store images. Receipts mask the customer's mobile number and payment reference for everyone except the store.</td></tr>
+<tr><td>Reliability</td><td>If the Groq API is unavailable, the app keeps working (browse, orders, inventory, reports) and chat falls back to keyword search.</td></tr>
+<tr><td>Scalability</td><td>Supports at least 20 demo stores and 10 concurrent chat users for the defense.</td></tr>
+</tbody></table>
+<h2>10. Technical Approach</h2>
+<table><colgroup><col style="width:20%"><col style="width:34%"><col style="width:46%"></colgroup><thead><tr><th>Layer</th><th>Choice</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Frontend</td><td>Next.js + TypeScript + Tailwind CSS</td><td>Responsive web app; one codebase for customer and owner views.</td></tr>
+<tr><td>Backend / API</td><td>Next.js server actions and API routes</td><td>Handles chat, orders, payments, inventory, sales, and reports.</td></tr>
+<tr><td>Database and Auth</td><td>Supabase (PostgreSQL + Auth)</td><td>Row-level security per store; free tier is enough for the demo.</td></tr>
+<tr><td>Image storage</td><td>Supabase Storage</td><td>Store photos and payment QR codes. Public to view; only the owner can change them.</td></tr>
+<tr><td>Payments</td><td>Direct wallet transfer (GCash, Maya, QR Ph)</td><td>No gateway account, fees or webhooks. Confirmed by the owner.</td></tr>
+<tr><td>AI provider</td><td>Groq Console API (GroqCloud)</td><td>Hosted inference; no GPU or server for the team to maintain.</td></tr>
+<tr><td>Base AI model</td><td>GPT-OSS 120B (<b>openai/gpt-oss-120b</b>)</td><td>Used for the AI chat and the Daily Sales Report summary. Supports tool calling and JSON output.</td></tr>
+<tr><td>AI fallback</td><td>GPT-OSS 20B on Groq (<b>openai/gpt-oss-20b</b>)</td><td>Used if the 120B model is rate-limited or unavailable; keyword search as the last fallback.</td></tr>
+<tr><td>API key handling</td><td>GROQ_API_KEY environment variable</td><td>Stored on the server (Vercel env vars) only; never sent to the browser.</td></tr>
+<tr><td>PDF generation</td><td>@react-pdf/renderer</td><td>Report layout built as React components; filled with database data plus AI summary.</td></tr>
+<tr><td>Validation</td><td>Zod</td><td>Validates user input, and AI JSON output before it is used.</td></tr>
+<tr><td>Hosting</td><td>Vercel</td><td>Free tier; automatic deploys from GitHub.</td></tr>
+</tbody></table>
+<h3>10.1 Core Data Model</h3>
+<table><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>Entity</th><th>Key fields</th></tr></thead><tbody>
+<tr><td>Profile</td><td>id, email, role (customer / owner / staff), name, created_at</td></tr>
+<tr><td>Store</td><td>id, owner_id, name, category, description, address, city, latitude, longitude, hours, contact details, photo_path, payment_wallet, payment_account_name, payment_account_number, payment_qr_path, created_at</td></tr>
+<tr><td>Product</td><td>id, store_id, name, aliases[], category, unit, price, quantity, low_stock_threshold, updated_at</td></tr>
+<tr><td>Order</td><td>id, code, store_id, customer_id (nullable), customer_name, customer_phone, status (pending / completed / cancelled / expired), total, expires_at, payment_status, payment_ref, payment_submitted_at</td></tr>
+<tr><td>OrderItem</td><td>id, order_id, product_id, product_name, unit, quantity, unit_price, total</td></tr>
+<tr><td>Sale</td><td>id, store_id, product_id, quantity, unit_price, total, sold_at, recorded_by</td></tr>
+<tr><td>StockMovement</td><td>id, store_id, product_id, delta, reason, created_at</td></tr>
+<tr><td>DailyReport</td><td>id, store_id, report_date, totals (JSON), ai_summary, generated_at</td></tr>
+</tbody></table>
+<p>Payment status moves from <b>unpaid</b> to <b>submitted</b>, then <b>confirmed</b> or <b>rejected</b>. A rejected payment can be submitted again. A confirmed payment on a cancelled order becomes <b>refund due</b>, then <b>refunded</b>. Chat messages are not stored.</p>
+<h3>10.2 AI Integration: Groq Console API</h3>
+<p>Hanapp uses the Groq Console API as its AI provider, with GPT-OSS 120B as the base model for all AI features. Groq's API is OpenAI-compatible, so the backend can use either the official groq-sdk package or the OpenAI SDK pointed at Groq's endpoint.</p>
+<table><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td>Provider</td><td>Groq Console API (console.groq.com)</td></tr>
+<tr><td>Model ID</td><td>openai/gpt-oss-120b</td></tr>
+<tr><td>Endpoint</td><td>https://api.groq.com/openai/v1 (Chat Completions)</td></tr>
+<tr><td>SDK</td><td>groq-sdk (TypeScript), called only from Next.js server routes</td></tr>
+<tr><td>Speed</td><td>Groq lists roughly 500 tokens per second for this model, which supports the 5-second chat reply target</td></tr>
+<tr><td>Chat feature</td><td>Tool calling with searchInventory, getStoreInfo, draftOrder and checkMyOrders; replies streamed to the chat UI</td></tr>
+<tr><td>Report feature</td><td>JSON mode for the report summary; output validated with Zod, with one automatic retry if invalid</td></tr>
+<tr><td>Settings</td><td>Chat temperature 0.7 for natural conversation; accuracy comes from the tools and strict prompt rules</td></tr>
+</tbody></table>
+<h3>Implementation notes</h3>
+<ul>
+<li>Groq does not support parallel tool calls on GPT-OSS models, so the chat handles one tool call per step (look up the item, then answer).</li>
+<li>JSON Schema output on this model is best-effort rather than guaranteed, so every AI response used in the PDF is validated before use.</li>
+<li>Monitor usage and rate limits in the Groq Console during testing. Keep prompts short and avoid sending full inventories to the model.</li>
+<li>The model name and API key are stored in environment variables, so switching to GPT-OSS 20B needs no code change.</li></ul>
+<h2>11. MVP Scope and Timeline</h2>
+<p>The MVP covers every P0 requirement. P1 items are added only if time allows before the demo.</p>
+<table><colgroup><col style="width:20%"><col style="width:26%"><col style="width:54%"></colgroup><thead><tr><th>Dates (Dec 2026)</th><th>Milestone</th><th>Deliverables</th></tr></thead><tbody>
+<tr><td>Dec 10 - 12</td><td>Setup and design</td><td>Repo, Supabase project, data model, wireframes, Groq Console account and API key, first test calls to GPT-OSS 120B.</td></tr>
+<tr><td>Dec 13 - 15</td><td>Owner side</td><td>Store setup, product CRUD, stock updates, record sale.</td></tr>
+<tr><td>Dec 16 - 18</td><td>Customer side + AI chat</td><td>Store search, store page, AI chat with inventory tool calling.</td></tr>
+<tr><td>Dec 19 - 20</td><td>Daily Sales Report</td><td>Report data queries, AI summary, PDF template, download.</td></tr>
+<tr><td>Dec 21</td><td>Testing and rehearsal</td><td>Seed demo stores, test accuracy scenarios, fallback check, pitch rehearsal.</td></tr>
+<tr><td>Dec 22</td><td>Final demo</td><td>Live demo and pitch.</td></tr>
+</tbody></table>
+<p>Note: dates are a suggested plan and should be adjusted around other finals and deadlines.</p>
+<h2>12. Risks and Mitigations</h2>
+<table><colgroup><col style="width:36%"><col style="width:12%"><col style="width:52%"></colgroup><thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Owners forget to update stock, so AI answers are outdated.</td><td>High</td><td>Record-sale and order flows auto-update stock; "last updated" note; low-stock reminders.</td></tr>
+<tr><td>AI hallucinates availability or prices.</td><td>High</td><td>Tool calling against the database only; strict system prompt; test scenarios before demo.</td></tr>
+<tr><td>A customer sends a fake or reused payment reference.</td><td>High</td><td>Only the owner can confirm; the app tells them to check their wallet and not rely on screenshots; reference numbers are single-use per store.</td></tr>
+<tr><td>Money is sent to the wrong account, or a paid order is cancelled.</td><td>Medium</td><td>Account name and exact amount shown before paying; refund-due list for owners. The store sends refunds.</td></tr>
+<tr><td>Fake orders tie up stock.</td><td>Medium</td><td>24-hour expiry; at most 3 open orders per mobile number per store; owners can cancel an order or reject its payment.</td></tr>
+<tr><td>Groq API outage or rate limit during the demo.</td><td>High</td><td>Fall back to GPT-OSS 20B; keyword-search fallback in chat; record a backup demo video.</td></tr>
+<tr><td>API keys leaked (e.g., pushed to GitHub).</td><td>High</td><td>Keys kept in server-side environment variables and .gitignore; rotate them if exposed.</td></tr>
+<tr><td>Free-tier limits reached during development.</td><td>Medium</td><td>Short prompts; check usage in the Groq Console; share one team key carefully.</td></tr>
+<tr><td>Tight timeline with other finals.</td><td>Medium</td><td>Strict P0-first scope; split work by owner side, customer side, and AI/PDF.</td></tr>
+<tr><td>Name or branding conflicts.</td><td>Low</td><td>Check "Hanapp" on app stores, social media, and the IPOPHL trademark database.</td></tr>
+</tbody></table>
+<h2>13. Future Roadmap</h2>
+<ul>
+<li>Automatic payment verification through a licensed provider such as PayMongo or Xendit, once the business is registered and approved. The provider would replace the owner's manual check (FR-57).</li>
+<li>Spending limits that let Pilo pay on a customer's behalf. This depends on a provider that supports customer-approved recurring or delegated payments.</li>
+<li>Restock notifications for customers who asked about out-of-stock items.</li>
+<li>Demand insights for owners based on what customers ask for most.</li>
+<li>Integration with POS systems and barcode scanning for automatic stock updates.</li>
+<li>Subscription tiers for business owners (e.g., Free, Pro with analytics and multiple branches).</li>
+<li>Native mobile apps.</li>
+<li>Optional self-hosting of GPT-OSS 120B (e.g., on an NVIDIA DGX Spark) to keep store data fully on-premises.</li></ul>
+<h2>14. Open Questions</h2>
+<ul>
+<li>Business model: freemium subscription for owners, per-store fee, or commission on orders? A commission is harder while payments bypass Hanapp.</li>
+<li>How will the first stores be onboarded for the pilot (e.g., stores near campus)?</li>
+<li>Which local stores can provide real or sample inventory data for the demo?</li>
+<li>How long should a store have to check a submitted payment before the customer is told to call?</li></ul>
+<p><b>Resolved since version 1.1:</b> the mascot is Pilo, a pilandok (Philippine mouse-deer). Customers do not need an account to chat or order.</p>
+</body>
+</html>
