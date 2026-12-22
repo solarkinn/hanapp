@@ -48,6 +48,7 @@ export function Icon({ name, size = 20, ...props }: { name: IconName; size?: num
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
+      style={{ flexShrink: 0 }}
       {...props}
     >
       <path d={PATHS[name]} />

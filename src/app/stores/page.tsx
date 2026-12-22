@@ -30,7 +30,7 @@ async function Filters({ searchParams }: { searchParams: Search }) {
   return (
     // Keyed so the fields follow the URL when a category link changes it.
     <div key={JSON.stringify(current)}>
-      <form className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_13rem_auto]" role="search">
+      <form className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_13rem_auto]" role="search">
         <input
           className="input col-span-2 sm:col-span-1"
           name="q"
@@ -121,7 +121,7 @@ export default function StoresPage({ searchParams }: PageProps<"/stores">) {
         <Filters searchParams={searchParams} />
       </Suspense>
       <div className="mt-6">
-        <Suspense fallback={<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="card h-64 animate-pulse" />)}</div>}>
+        <Suspense fallback={<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="card h-64 animate-pulse" />)}</div>}>
           <Results searchParams={searchParams} />
         </Suspense>
       </div>

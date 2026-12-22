@@ -11,7 +11,7 @@ export async function SiteNav() {
       <Link href="/stores" className={item}>
         <Icon name="search" size={18} className="text-brand-700" />
         <span className="hidden sm:inline">Find stores</span>
-        <span className="sm:hidden">Stores</span>
+        <span className="max-[479px]:sr-only sm:hidden">Stores</span>
       </Link>
       <Link href="/orders" className={item} aria-label="My orders">
         <Icon name="receipt" size={18} className="text-brand-700" />

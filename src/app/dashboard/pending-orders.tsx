@@ -38,7 +38,7 @@ function OrderRow({ order, now }: { order: PendingOrder; now: number }) {
           </p>
           <p className="text-sm text-stone-700">
             {order.customer_name} ·{" "}
-            <a href={`tel:${order.customer_phone}`} className="font-semibold text-brand-700 hover:underline">
+            <a href={`tel:${order.customer_phone}`} className="inline-block font-semibold text-brand-700 hover:underline">
               {order.customer_phone}
             </a>
           </p>

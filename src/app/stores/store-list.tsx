@@ -105,7 +105,7 @@ export function StoreList({ stores }: { stores: StoreCard[] }) {
             : "No stores found. Try a different name, category, or fewer filters."}
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((s) => (
             <li key={s.id} className="relative">
               <Link href={`/stores/${s.id}`} className="card spring flex h-full flex-col overflow-hidden">

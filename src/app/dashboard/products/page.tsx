@@ -18,7 +18,7 @@ async function Products() {
       <div className="card p-8 text-center">
         <p className="font-semibold">No products yet</p>
         <p className="mt-1 text-stone-600">Add your products so customers can ask about them.</p>
-        <div className="mt-4 flex justify-center gap-2">
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
           <Link href="/dashboard/products/new" className="btn-primary">Add a product</Link>
           <Link href="/dashboard/products/import" className="btn-secondary">Import CSV / Excel</Link>
         </div>

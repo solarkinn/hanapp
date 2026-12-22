@@ -108,7 +108,7 @@ export function OrderDraftCard({ draft, onPlaced }: { draft: OrderDraft; onPlace
           : "Pay in cash at the store when you pick up."}
       </p>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label className="text-xs font-semibold text-stone-700">
           Your name
           <input
