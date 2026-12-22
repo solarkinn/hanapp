@@ -1,6 +1,6 @@
 import { Icon } from "@/components/icons";
 import { formatPeso } from "@/lib/format";
-import { ORDER_STATUS_LABEL, type OrderStatus, type Receipt } from "@/lib/order-types";
+import { receiptStatusLabel, type OrderStatus, type Receipt } from "@/lib/order-types";
 import { formatDateTime } from "@/lib/time";
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
@@ -10,13 +10,17 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
   expired: "bg-well text-stone-600",
 };
 
-export function OrderStatusPill({ status }: { status: OrderStatus }) {
-  return <span className={`pill ${STATUS_STYLE[status]}`}>{ORDER_STATUS_LABEL[status]}</span>;
+export function OrderStatusPill({ receipt }: { receipt: Receipt }) {
+  const paid = receipt.status === "pending" && receipt.paymentStatus === "confirmed";
+  return <span className={`pill ${paid ? STATUS_STYLE.completed : STATUS_STYLE[receipt.status]}`}>{receiptStatusLabel(receipt)}</span>;
 }
 
-/** A paper-style resibo: payment is always onsite, never online. */
+/** A paper-style resibo. Only the store can mark a wallet payment as received. */
 export function ReceiptView({ receipt }: { receipt: Receipt }) {
   const pending = receipt.status === "pending";
+  const { paymentStatus } = receipt;
+  const checking = pending && paymentStatus === "submitted";
+  const paid = pending && paymentStatus === "confirmed";
   return (
     <article
       aria-label={`Receipt ${receipt.code}`}
@@ -28,7 +32,7 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
           <p className="font-display text-lg font-extrabold leading-tight">{receipt.store.name}</p>
           {receipt.store.address && <p className="text-xs text-muted">{receipt.store.address}</p>}
         </div>
-        <OrderStatusPill status={receipt.status} />
+        <OrderStatusPill receipt={receipt} />
       </header>
 
       <div className="mt-4 text-center">
@@ -56,11 +60,21 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
       </div>
 
       <div className="mt-4 flex gap-3 rounded-2xl bg-brand-50 p-3 text-sm text-brand-900">
-        <Icon name="store" size={20} className="mt-0.5 shrink-0 text-brand-700" />
+        <Icon name={paid ? "check" : "store"} size={20} className="mt-0.5 shrink-0 text-brand-700" />
         <div>
-          <p className="font-semibold">Pay at the store</p>
-          <p>Cash on pickup. There is no online payment.</p>
-          {pending && (
+          {paid ? (
+            <p className="font-semibold">The store received your payment. Show this code at the counter to pick up.</p>
+          ) : checking ? (
+            <p className="font-semibold">Payment sent. Wait for the store to confirm it before you go.</p>
+          ) : pending ? (
+            <>
+              <p className="font-semibold">Not paid yet</p>
+              <p>{receipt.store.payment ? "Pay below with your wallet app, or in cash on pickup." : "Pay in cash on pickup."}</p>
+            </>
+          ) : null}
+          {paymentStatus === "refund_due" && <p className="font-semibold">The store owes you a refund of {formatPeso(receipt.total)}. Contact them to get it.</p>}
+          {paymentStatus === "refunded" && <p className="font-semibold">The store marked your payment as refunded.</p>}
+          {pending && !checking && !paid && (
             <p className="mt-1">
               Your items are set aside until <b>{formatDateTime(receipt.expiresAt)}</b>. Show this code at the counter.
             </p>
